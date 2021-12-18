@@ -1,3 +1,4 @@
+import os
 import requests
 import wget
 
@@ -15,6 +16,7 @@ for i in range(30):
     response_1 = requests.get(url=download, headers=headers)
     play_url = response_1.json()['data']['src']
     print(title)
-    wget.download(play_url, title + '.mp3')
-
+    wget.download(play_url, title + '.m4a')
+    os.system("ffmpeg -i "+title+".m4a -vn -ar 44100 -ac 2 -ab 128k -f mp3 "+title+".mp3")
+    os.remove(title+".m4a")
 print("下载完成")
