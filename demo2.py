@@ -8,7 +8,7 @@ def tags(song_name,artist,album):
 	m=MP3(artist+'-'+song_name+'.mp3',ID3=EasyID3)
 	m['artist']=artist
 	m['title']=song_name
-	#m['album_artist']=artist
+	m['albumartist']=artist
 	m['album']=album
 	m.save()
 
@@ -28,7 +28,7 @@ headers1={
 response=requests.get(url=url,headers=headers)
 json_data=response.json()
 data_list=json_data['data']['list']
-#print(data_list)
+print(data_list)
 for data in data_list:
 	song_name=data['name']
 	singer_name=data['artist']
@@ -63,4 +63,3 @@ for data in data_list:
 		print('\n')
 	else:
 		continue
-	
