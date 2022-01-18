@@ -28,7 +28,7 @@ headers1={
 response=requests.get(url=url,headers=headers)
 json_data=response.json()
 data_list=json_data['data']['list']
-print(data_list)
+#print(data_list)
 for data in data_list:
 	song_name=data['name']
 	singer_name=data['artist']
@@ -63,3 +63,4 @@ for data in data_list:
 		print('\n')
 	else:
 		continue
+	

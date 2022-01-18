@@ -11,7 +11,7 @@ def tags(song_name,artist,album):
     m=MP3(artist+'-'+song_name+'.mp3',ID3=EasyID3)
     m['artist']=artist
     m['title']=song_name
-    #m['album_artist']=artist
+    m['albumartist']=artist
     m['album']=album
     m.save()
 

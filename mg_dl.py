@@ -47,14 +47,14 @@ for i in range(len(lists)):
             m=MP3(artist+'-'+song_name+'.'+types,ID3=EasyID3)
             m['artist']=artist
             m['title']=song_name
-            #m['album_artist']=artist
+            m['albumartist']=artist
             m['album']=album
             m.save()
         elif types=='flac':
             m=FLAC(artist+'-'+song_name+'.'+types)
             m['artist']=artist
             m['title']=song_name
-            #m['album_artist']=artist
+            m['albumartist']=artist
             m['album']=album
             m.save()
         else:
@@ -62,7 +62,6 @@ for i in range(len(lists)):
             m['aART']=artist
             m['\xa9ART']=artist
             m['\xa9nam']=song_name
-            #m['album_artist']=artist
             m['\xa9alb']=album
             m.save()
 
