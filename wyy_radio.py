@@ -1,0 +1,166 @@
+import requests
+import json
+import time
+from prettytable import PrettyTable
+import wget
+import os
+
+headers={
+	    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+	}
+def download(id1,name):
+	url1='https://music.163.com/song/media/outer/url?id='+str(id1)+'.mp3'
+	url2=requests.get(url1,headers=headers)
+	print(name)
+	#os.system('aria2c '+str(url2.url)+' -o '+name+'.mp3')
+	wget.download(url2.url,name+'.mp3')
+
+def vdieo_download(url,name,formats):
+	print(name)
+	wget.download(url,name+'.'+formats)
+
+def song(search_url):
+	res=requests.get(search_url,headers=headers).json()
+	songs_list=res['result']['songs']
+	tables=PrettyTable(['序号','曲名','歌手','专辑名','id'])
+	i=0
+	artistlist=[]
+	namelist=[]
+	idlist=[]
+	for single in songs_list:
+		single_name=single['name']
+		single_artist=single['artists'][0]['name']
+		single_albumname=single['album']['name']
+		single_id=single['id']
+		artistlist.append(single_artist)
+		namelist.append(single_name)
+		idlist.append(single_id)
+		i=i+1
+		tables.add_row([str(i),single_name,single_artist,single_albumname,single_id])
+	print(tables)
+	ind=input('选择下载第几个(q为退出)：')
+	if ind=='q':
+		print('')
+	else:
+		download(idlist[int(ind)-1],artistlist[int(ind)-1]+'-'+namelist[int(ind)-1])
+
+def albums(search_url):
+	
+
+def playlist(search_url):
+
+
+def radio(res):
+	tables=PrettyTable(['播客主','名称'])
+	radio_list=res['result']['djRadios']
+	radio_list1=[]
+	for talk_shows in radio_list:
+		aid=talk_shows['id']
+		abname=talk_shows['dj']['nickname']
+		aname=talk_shows['name']
+		tables.add_row([aname,abname])
+		radio_list1.append(aid)
+	print(tables)
+	ines=input('选择哪个播客节目：')
+	ids=str(radio_list1[int(ines)-1])
+	'''key=input('请输入链接：')
+	ids=key.replace('https://music.163.com/#/djradio?id=','')'''
+	url='https://autumnfish.cn/dj/program?rid='+ids
+	data=requests.get(url,headers=headers).json()
+	nub=data['count']
+	radio_title=data['programs'][0]['dj']['brand']
+	signature=data['programs'][0]['dj']['signature']
+	print(radio_title+'\n'+signature)
+	'''if nub%100==0:
+		index=int(nub/100)
+	else:
+		index=int(nub/100)+1
+	for i in range(index):'''
+	url1='https://autumnfish.cn/dj/program?rid='+ids+'&limit='+str(nub)+'&asc=true'
+	#print(url1)
+	a=requests.get(url1,headers=headers).json()
+	lists=a['programs']
+	titles=[]
+	ida=[]
+	table=PrettyTable(['编号','标题','播放量','赞','时间','id'])
+	for data_json in lists:
+		t_id=data_json['mainTrackId']
+		t_name=data_json['name']
+		listenerCount=data_json['listenerCount']
+		serialNum=data_json['serialNum']
+		likedCount=data_json['likedCount']
+		createTime=data_json['createTime']
+		timea=time.localtime(createTime/1000)
+		ot=time.strftime("%Y-%m-%d %H:%M:%S",timea)
+		titles.append(t_name)
+		ida.append(t_id)
+		#print(str(serialNum)+'\t'+t_name,str(listenerCount)+'\t'+str(likedCount)+'\t'+ot+'\t'+str(t_id))
+		table.add_row([str(serialNum),t_name,str(listenerCount),str(likedCount),ot,str(t_id)])
+	#table.set_style(SINGLE_BORDER)
+	print(table)
+	ind=input('选择下载第几个(q为退出)：')
+	if ind=='q':
+		print('')
+	else:
+		download(ida[int(ind)-1],titles[int(ind)-1])
+
+def mv(res):
+	mv_ids=[]
+	mv_names=[]
+	mv_artists=[]
+	tables=PrettyTable(['序号','表演者','歌名','注释'])
+	lists=res['result']['mvs']
+	i=0
+	for mv_list in lists:
+		i=i+1
+		mv_id=mv_list['id']
+		mv_name=mv_list['name']
+		brief=mv_list['briefDesc']
+		mv_artist=mv_list['artistName']
+		tables.add_row([str(i),mv_artist,mv_name,brief])
+		mv_ids.append(mv_id)
+		mv_names.append(mv_name)
+		mv_artists.append(mv_artist)
+	print(tables)
+	ind=input('选择下载第几个(q为退出)：')
+	mv_urls='https://autumnfish.cn/mv/url?id='+str(mv_ids[int(ind)-1])+'&r=1080'
+	mv_url=requests.get(mv_urls,headers=headers).json()
+	mv_play=mv_url['data']['url']
+	if ind=='q':
+		print('')
+	else:
+		vdieo_download(mv_play,mv_artists[int(ind)-1]+'-'+mv_names[int(ind)-1],'mp4')
+
+def main():
+	print(' 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频, 1018:综合')
+	keys=input('请输入类型：')
+	keyword=input('请输入关键字：')
+	if keys=='1':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		song(search_url)
+	elif keys=='10':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		albums(search_url)
+	elif keys=='100':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+	elif keys=='1000':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		playlist(search_url)
+	elif keys=='1004':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		res=requests.get(search_url,headers=headers).json()
+		mv(res)
+	elif keys=='1006':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+	elif keys=='1009':
+		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		res=requests.get(search_url,headers=headers).json()
+		radio(res)
+	elif keys=='1014':
+		search_url='https://autumnfish.cn/search?keywords='+keys+'&type='+keys
+	elif keys=='1018':
+		search_url='https://autumnfish.cn/search?keywords='+keys+'&type='+keys
+	else:
+		print('输入为空！')
+
+main()

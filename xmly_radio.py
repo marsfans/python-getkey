@@ -11,7 +11,7 @@ def tags(track,song_name,album):
 	#m['artist']=artist
 	m['track']=track
 	m['title']=song_name
-	#m['album_artist']=artist
+	m['albumartist']=artist
 	m['album']=album
 	m.save()
 
