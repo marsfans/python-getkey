@@ -29,11 +29,12 @@ for i in range(len(lists)):
     
     #data=json.loads(js,strict=False)
     #print(data)
-    print('0.128k')
-    ty=input('请输入数字：')
-    if ty=='0':
+    print('')
+    ty=input('请输入数字(1.128k;quit为退)：')
+    if ty=='1':
         PQ=json_data['data']['play_backup_url']
-        wget.download(PQ,Singername+'-'+Songname+'.mp3')
+        print(PQ)
+        #wget.download(PQ,Singername+'-'+Songname+'.mp3')
         print('下载完成')
     else:
         continue

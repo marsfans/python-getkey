@@ -2,20 +2,26 @@ import requests
 import json
 import wget
 from mutagen.mp3 import MP3
-import mutagen.id3
+from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT
 from mutagen.easyid3 import EasyID3
 
-def tags(song_name,artist,album):
-    m=MP3(artist+'-'+song_name+'.mp3',ID3=EasyID3)
-    m['artist']=artist
-    m['title']=song_name
-    #m['album_artist']=artist
-    m['album']=album
-    m.save()
+def tags(song_name,artist,album,pic=None,lrc=None):
+	m=MP3(artist+'-'+song_name+'.mp3',ID3=ID3)
+	picure=requests.get(pic).content
+	m['TIT2']=TIT2(encoding=3,text=song_name)
+	m['TPE2'] =TPE2(encoding=3,text=artist)
+	m['TALB'] =TALB(encoding=3,text=album)
+	m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
+	m['USLT']=USLT(encoding=3,lang='eng',text=lrc)
+	m.save()
 
 keyword=input('请输入歌曲：')
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', }
+headers1 = {
+    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+    'Referer':'https://y.qq.com/portal/player.html',
+}
 url = 'https://c.y.qq.com/soso/fcgi-bin/client_search_cp'
 params = {
     'g_tk': '938407465',
@@ -43,7 +49,7 @@ params = {
 
 response = requests.get(url, params=params, headers=headers).json()
 song_list=response['data']['song']['list']
-print(song_list)
+#print(song_list)
 for lists in song_list:
     song_name=lists['songname']
     artist=lists['singer'][0]['name']
@@ -56,16 +62,25 @@ for lists in song_list:
     'data': '{"req_0":{"module":"vkey.GetVkeyServer","method":"CgiGetVkey","param":{"filename":["M500'+mid+mid+'.mp3"],"guid":"10000","songmid":["'+mid+'"],"songtype":[0],"uin":"0","loginflag":1,"platform":"20"}},"loginUin":"0","comm":{"uin":"0","format":"json","ct":24,"cv":0}}'
     }
     music_info=requests.get(url1,params=params1,headers=headers).json()
+    #print(music_info)
     purl=music_info['req_0']['data']['midurlinfo'][0]['purl']
+    albumid=lists['albummid']
+    pic_url='http://y.gtimg.cn/music/photo_new/T002R800x800M000'+str(albumid)+'.jpg'
+    lrc_url='https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid='+mid+'&format=json&nobase64=1'
+    lrc_text=requests.get(lrc_url,headers=headers1).json()['lyric']
+    #print(pic_url)
     if purl=='':
         print('这首歌是付费歌曲')
         continue
     else:
         play_url='http://ws.stream.qqmusic.qq.com/'+purl
         #print(purl+'\n'+play_url)
-        swith=input('是否需要下载(1.是):')
+        swith=input('是否需要下载(1.是;quit为退):')
         if swith=='1':
             wget.download(play_url,artist+'-'+song_name+'.mp3')
-            tags(song_name,artist,album_name)
+            print('\n')
+            tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text)
+        elif swith=='quit':
+            break
         else:
             continue

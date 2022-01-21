@@ -1,35 +1,22 @@
 import requests
 import wget
 import re
-import os
 import cloudmusic
-from mutagen.id3 import *
+import eyed3
 
 music_api='https://music.163.com/song/media/outer/url?id='
 headers={
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36'}
-def SetMp3Info(path,info):
-	songfile=ID3(path)
-	songfile['APIC']=APIC( #封面
-		encoding=3,
-		mine='image/jpeg',
-		type=3,
-		desc=u'Cover',
-		data=info('picData')
-		)
-	songfile['TIT2']=TIT2( #标题
-		encoding=3,
-		text=info['title']
-		)
-	songfile['TPE1']=TPE1( #艺术家
-		encoding=3,
-		text=info['artist']
-		)
-	songfile['TALB']=TALB( #专辑名
-		encoding=3,
-		text=info['album']
-		)
-	songfile.save()
+def tags(song_name,artist,album,pic,lrc):
+	m=eyed3.load(artist+'-'+song_name+'.mp3')
+	m.tag.title=song_name
+	m.tag.artist=artist
+	m.tag.album_artist=artist
+	m.tag.album=album
+	imagedata=requests.get(pic).content
+	m.tag.images.set(3,imagedata,"image/jpeg",song_name)
+	m.tag.lyrics.set(lrc)
+	m.tag.save()
 
 def songs(ids):
 	music=cloudmusic.getMusic(ids)
@@ -40,6 +27,12 @@ def songs(ids):
 	else:
 		res_url=requests.get(url=music_api+music.id,headers=headers)
 		wget.download(res_url.url,music.artist[0]+'-'+music.name+'.mp3')
+		lrcs=music.getLyrics()
+		if lrcs[1]=='':
+			lrc=lrcs[0]
+		else:
+			lrc=lrcs[1]
+		tags(music.name,music.artist[0],music.album,music.picUrl,lrc)
 		'''lrc=music.getLyrics()[0]
 		with open(music.artist[0]+'-'+music.name+'.lrc','wb') as f:
 			f.write(lrc.encode())'''
@@ -54,6 +47,7 @@ def album(ids):
 		else:
 			res_url=requests.get(url=music_api+music.id,headers=headers)
 			wget.download(res_url.url,music.artist[0]+'-'+music.name+'.mp3')
+			tags(music.name, music.artist[0], music.album)
 	print("\n")
 
 
@@ -67,6 +61,7 @@ def playlist(ids):
 		else:
 			res_url=requests.get(url=music_api+music.id,headers=headers)
 			wget.download(res_url.url,music.artist[0]+'-'+music.name+'.mp3')
+			tags(music.name, music.artist[0], music.album)
 	print("")
 
 for i in range(10):
