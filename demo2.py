@@ -4,12 +4,13 @@ import time
 import os
 import math
 from mutagen.mp3 import MP3
-from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT
+from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT
 
 def tags(song_name,artist,album,pic=None,lrc=None):
 	m=MP3(artist+'-'+song_name+'.mp3',ID3=ID3)
 	picure=requests.get(pic).content
 	m['TIT2']=TIT2(encoding=3,text=song_name)
+	m['TPE1'] = TPE1(encoding=3, text=artist)
 	m['TPE2'] =TPE2(encoding=3,text=artist)
 	m['TALB'] =TALB(encoding=3,text=album)
 	m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
@@ -36,7 +37,7 @@ headers1={
 response=requests.get(url=url,headers=headers)
 json_data=response.json()
 data_list=json_data['data']['list']
-#print(data_list)
+print(data_list)
 for data in data_list:
 	song_name=data['name'].replace('&nbsp;',' ')
 	singer_name=data['artist'].replace('&nbsp;',' ')

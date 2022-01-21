@@ -20,7 +20,7 @@ def tags(artist,song_name,album,lrc,pic,qulitay):
 		m['title']=song_name
 		m['albumartist']=artist
 		m['album']=album
-		m['lyric']=lrc
+		m['lyrics']=lrc
 		image = Picture()
 		image.type = 3
 		image.mime = 'image/jpeg'
@@ -62,11 +62,12 @@ def downloads(music):
 		pass
 	if os.path.exists(os.getcwd()+'\\cloudmusic\\'+music.name+' - '+music.artist[0]+'.m4a')==True:
 		os.rename(os.getcwd()+'\\cloudmusic\\'+music.name+' - '+music.artist[0]+'.m4a',os.getcwd()+"\\cloudmusic\\"+music.artist[0]+'-'+music.name+'.m4a')
-		tags(music.artist[0],music.name,music.album,music.picUrl,lyric,'m4a')
+		tags(music.artist[0],music.name,music.album,lyric,music.picUrl,'m4a')
 	elif os.path.exists(os.getcwd()+'\\cloudmusic\\'+music.name+' - '+music.artist[0]+'.flac')==True:
 		os.rename(os.getcwd()+'\\cloudmusic\\'+music.name+' - '+music.artist[0]+'.flac',os.getcwd()+"\\cloudmusic\\"+music.artist[0]+'-'+music.name+'.flac')
-		tags(music.artist[0], music.name, music.album, music.picUrl, lyric, 'flac')
+		tags(music.artist[0], music.name, music.album, lyric, music.picUrl,  'flac')
 	else:
+		print('这首歌曲没有下载')
 		pass
 
 def search():

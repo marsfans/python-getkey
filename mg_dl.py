@@ -40,7 +40,7 @@ def tags(song_name, artist, album, types, lrc=None, pic=None):
         image.desc = song_name
         image.data = requests.get(pic).content
         m.add_picture(image)
-        m['lyric']=lrc
+        m['lyrics']=lrc
         m['album'] = album
         m.save()
     else:
