@@ -67,6 +67,7 @@ for i in range(len(lists)):
         lyric_url=lyrics[1]
     img=dics['songResultData']['result'][i]['imgItems'][0]['img']
     dic=dics['songResultData']['result'][i]['rateFormats']
+    dic1=dics['songResultData']['result'][i]['newRateFormats']
     lyric=requests.get(lyric_url,headers=headers).text
     print(str(a)+'.'+'\t'+singer_name+'\t'+name+'\t'+album_name)
     for j in range(len(dic)):
@@ -83,10 +84,21 @@ for i in range(len(lists)):
             new_play = play_url.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
             #print(new_play)
             urls.append(new_play)
+    if len(dic1)==4:
+        ios_url1 = dic1[3]['iosUrl']
+        ios_play1 = ios_url1.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+        android_url1 = dic1[3]['androidUrl']
+        android_play1 = android_url1.replace( 'ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+        #print(ios_play+'\n'+android_play)
+        urls.append(ios_play1)
+        urls.append(android_play1)
+    else:
+        pass
     a=a+1
-    #print(urls)
+    print(dic1)
+    print(urls)
 
-    print('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,quit(退出)(这个只有'+str(len(urls))+'个格式)：')
+    print('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,6.(m4a)ZQ,7.(FLAC)ZQ,quit(退出)(这个只有'+str(len(urls))+'个格式)')
     ty=input('请输入数字：')
     if ty=='1':
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
@@ -109,14 +121,14 @@ for i in range(len(lists)):
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.mp3')
         tags(name, singer_name, album_name, 'mp3', lrc=lyric, pic=img)
         print('下载完成')
-    elif ty=='4':
+    elif ty=='4' or ty=='6':
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
         tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img)
         print('下载完成')
-    elif ty=='5':
+    elif ty=='5' or ty=='7':
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
             continue
         else:
