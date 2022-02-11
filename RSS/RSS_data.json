@@ -11,7 +11,10 @@
   "歪波音室":"https://vibration-radio.com/episodes/feed.xml",
   "byte.coffee":"https://byte.coffee/feed/audio.xml",
   "蒙台啥利":"https://mtsl.lol/feed/audio.xml",
-  "哈利播客":"https://hlbk.lol/feed/audio.xml"
+  "哈利播客":"https://hlbk.lol/feed/audio.xml",
+  "地面电台":"https://groundradio.net/episodes/feed.xml",
+  "艺术叨叨":"https://justpodmedia.com/rss/blah-art.xml",
+  "小人物":"https://anobody.im/podcast/rss.xml"
 }
 
 }
