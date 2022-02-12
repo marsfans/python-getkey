@@ -6,7 +6,7 @@ from mutagen.mp3 import MP3
 from RSS_data import rss_data, show_All
 import re
 from prettytable import PrettyTable
-
+from downloads import downloads
 
 def tags(title, album, pic=None, time=None, imagetype=None):
     if imagetype == 'jpg':
@@ -63,10 +63,11 @@ nubmer = input('输入要下载那个(q为退)：')
 if nubmer == 'q':
     exit()
 else:
-    url = urls[int(nubmer) - 1]
-    new_url = requests.get(url,stream=True)
-    #print(new_url.url)
+    new_url = urls[int(nubmer) - 1]
     new_title = title[int(nubmer) - 1].replace('<![CDATA[', '').replace(' ]]>', '').replace('#','')
+    downloads(new_url,new_title)
+    '''new_url = requests.get(url,stream=True)
+    print(new_url.url)
     pbar=tqdm(total=int(new_url.headers['content-length']),unit='B',unit_scale=True,desc=new_title+'.mp3')
     with(open(new_title+'.mp3','ab')) as f:
         #f.write(new_url.content)
@@ -76,6 +77,6 @@ else:
                 f.flush()
                 pbar.update(1024)
     pbar.close()
-    #f.close()
+    f.close()'''
     #wget.download(new_url.url, new_title + '.mp3')
     tags(new_title, album_title, image, ts[int(nubmer) - 1], imagetype)
