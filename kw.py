@@ -80,13 +80,16 @@ for data in data_list:
 		pass
 	lrc_url='https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId='+str(rid).replace('MUSIC_','')
 	lrc_json=requests.get(lrc_url,headers=headers1).json()
-	lrc=''
-	for item in lrc_json['data']['lrclist']:
-		text=item['lineLyric']
-		times=item['time']
-		mc=int(float(str(math.modf(float(times))[0])[0:4])*1000)
-		t=time.strftime('%M:%S',time.gmtime(float(times)))
-		lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
+	if 'None' in str(lrc_json['data']['lrclist']):
+		lrc='[00:00.00]纯音乐，请欣赏'
+	else:
+		lrc=''
+		for item in lrc_json['data']['lrclist']:
+			text=item['lineLyric']
+			times=item['time']
+			mc=int(float(str(math.modf(float(times))[0])[0:4])*1000)
+			t=time.strftime('%M:%S',time.gmtime(float(times)))
+			lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 	print(rid)
 	#print(lrc)
 	print(singer_name+'\t'+song_name+'\t'+album)
