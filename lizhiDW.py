@@ -4,20 +4,17 @@ import re
 from bs4 import BeautifulSoup
 import datetime
 import os
-from lizhi_data import a
+from lizhi_data import geturl,show_All
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36' }
 
 
 def lizhiDW():
-    keys=input('请输入链接：')#https://www.lizhifm.com/user/2513816802261356588    # https://www.lizhifm.com/user/2376944
-    link=a(keys)
-    if link!=None:
-        print('')
-    else:
-        exit()
-    link_ids=link.replace('https://www.lizhifm.com/user/','')
+    print(show_All())
+    keys=input('请输入要那个节目：')#https://www.lizhifm.com/user/2513816802261356588    # https://www.lizhifm.com/user/2376944
+    url=geturl(keys)
+    link_ids=url.replace('https://www.lizhifm.com/user/','')
     #print(link_ids)
     link = 'https://www.lizhi.fm/user/'+link_ids
     res = requests.get(url=link, headers=headers).text
