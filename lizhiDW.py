@@ -4,7 +4,7 @@ import re
 from bs4 import BeautifulSoup
 import datetime
 import os
-from lizhi_data import geturl,show_All
+from lizhi_data import geturl,show_All,add_show
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36' }
@@ -12,27 +12,34 @@ headers = {
 
 def lizhiDW():
     print(show_All())
-    keys=input('请输入要那个节目：')#https://www.lizhifm.com/user/2513816802261356588    # https://www.lizhifm.com/user/2376944
+    keys=input('请输入要那个节目(1.添加节目)：')#https://www.lizhifm.com/user/2513816802261356588    # https://www.lizhifm.com/user/2376944
+    if keys=='1':
+        urla=input('输入要添加的链接：')
+        add_show(urla)
+        exit()
+    else:
+        pass
     url=geturl(keys)
+    link=url.replace('https://www.lizhifm.com/user/','https://www.lizhi.fm/user/')
     link_ids=url.replace('https://www.lizhifm.com/user/','')
     #print(link_ids)
-    link = 'https://www.lizhi.fm/user/'+link_ids
     res = requests.get(url=link, headers=headers).text
     #print(res)
     soup = BeautifulSoup(res, "lxml")
     titles=soup.find("h1",class_="user-info-name")
     number=soup.find("div",class_="box-title-with-radio-controller").text
     numbers=re.findall("声音列表\（(.*?)\）",number)
-    isfile=os.path.exists(titles.text+'.txt')
+    new_title=titles.text.split(' ')[1]
+    isfile=os.path.exists(new_title+'.txt')
     if isfile==True:
-        os.remove(titles.text+'.txt')
+        os.remove(new_title+'.txt')
     print(numbers)
     numbers=int(numbers[0])
     if numbers%10==0:
         nub=int(numbers/10)
     else:
         nub=int(numbers/10)+1
-    print(titles.text)
+    print(new_title)
     for s in range(1,nub+1):
         sm='https://www.lizhi.fm/user/'+link_ids+'/p/'+str(s)+'.html'
         res1=requests.get(url=sm,headers=headers).text
@@ -49,7 +56,7 @@ def lizhiDW():
             nyr=pd[j].text[0:10]
             play_title=indexs[j].text + "." + i.text + "-" + pd[j].text[0:4] + "年" + pd[j].text[5:7] + "月" + pd[j].text[8:10] + "日"
             play_url="https://cdn5.lizhi.fm/audio/" + nyr.replace('-','/') + "/" +jishu[j].attrs['data-id'] + "_hd.mp3"
-            with open(titles.text+'.txt','a+',encoding='utf-8') as f:
+            with open(new_title+'.txt','a+',encoding='utf-8') as f:
                     f.write(play_title+'\n'+play_url+'\n')
             '''for i in range(5):
                 play_url="https://cdn5.lizhi.fm/audio/" + nyr.replace('-','/') + "/" +jishu[j].attrs['data-id'] + "_hd.mp3"
