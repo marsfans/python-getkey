@@ -1,5 +1,5 @@
 import requests
-import time
+import time,os
 from tqdm import tqdm
 from mutagen.id3 import TIT2, TPE1, TPE2, TALB, ID3, APIC, TYER
 from mutagen.mp3 import MP3
@@ -14,16 +14,16 @@ from downloads import downloads
 def tags(title, album, pic=None, time=None, imagetype=None,au_type=None):
     imty_json={'png':'image/png','jpg':'image/jpeg'}
     im_ty=imty_json[imagetype]
-    if au_type=='mp3':
-        m = MP3(title + '.'+au_type, ID3=ID3)
+    if au_type=='mp3' or au_type=='aac':
+        tags=ID3()
         picure = requests.get(pic).content
-        m['TIT2'] = TIT2(encoding=3, text=title)
+        tags.add(TIT2(encoding=3, text=title))
         # m['TPE1'] = TPE1(encoding=3, text=artist)
         # m['TPE2'] = TPE2(encoding=3, text=artist)
-        m['TALB'] = TALB(encoding=3, text=album)
-        m['APIC'] = APIC(encoding=3, mime=im_ty, type=3, desc=title, data=picure)
-        m['TYER']=TYER(encoding=3,text=time)
-        m.save()
+        tags.add(TALB(encoding=3, text=album))
+        tags.add(APIC(encoding=3, mime=im_ty, type=3, desc=title, data=picure))
+        tags.add(TYER(encoding=3,text=time))
+        tags.save(title + '.'+au_type)
     elif au_type=='m4a':
         m=MP4(title+'.'+au_type)
         m['\xa9nam']=title
@@ -34,30 +34,19 @@ def tags(title, album, pic=None, time=None, imagetype=None,au_type=None):
         cover=cover_dic[imagetype]
         m['covr']=[MP4Cover(imgagedata,imageformat=cover)]
         m.save()
-    elif au_type=='aac':
-        m = AAC(title + '.'+au_type, ID3=ID3)
-        picure = requests.get(pic).content
-        m['TIT2'] = TIT2(encoding=3, text=title)
-        # m['TPE1'] = TPE1(encoding=3, text=artist)
-        # m['TPE2'] = TPE2(encoding=3, text=artist)
-        m['TALB'] = TALB(encoding=3, text=album)
-        m['APIC'] = APIC(encoding=3, mime=im_ty, type=3, desc=title, data=picure)
-        m['TYER']=TYER(encoding=3,text=time)
-        m.save()
     else:
         pass
-
-
 
 def datetimes(t):
     mons = {"Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05", "Jun": "06", "Jul": "07", "Aug": "08",
             "Sep": "09", "Oct": "10", "Nov": "11", "Dec": "12"}
-    day = t[5:7]
-    mon = t[8:11]
-    year = t[12:16]
-    times1 = t[17:26]
-    month = mons[mon]
-    return year + '-' + month + '-' + day + ' ' + times1
+    time_list=t.split(' ')
+    # day = t[5:7]
+    # mon = t[8:11]
+    # year = t[12:16]
+    # times1 = t[17:26]
+    month = mons[time_list[2]]
+    return time_list[3] + '-' + month + '-' + time_list[1] + ' ' + time_list[4]
 
 
 print(show_All())
@@ -97,13 +86,16 @@ nubmer = input('输入要下载那个(q为退)：')
 if nubmer == 'q':
     exit()
 else:
-    dic={'audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/aac':'m4a'}
+    dic={'audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/aac':'aac'}
     new_url = enclosure[int(nubmer) - 1].get('url')
     ty = enclosure[int(nubmer) - 1].get('type')
     ta=dic[ty]
-    print(ta)
     new_title = title[int(nubmer) - 1].replace('<![CDATA[', '').replace(' ]]>', '').replace('#','')
-    downloads(new_url,new_title,ta)
+    if os.path.exists(new_title+'.'+ta)==False:
+        downloads(new_url,new_title,ta)
+        tags(new_title, album_title, image, ts[int(nubmer) - 1], imagetype,ta)
+    else:
+        pass
     '''new_url = requests.get(url,stream=True)
     print(new_url.url)
     pbar=tqdm(total=int(new_url.headers['content-length']),unit='B',unit_scale=True,desc=new_title+'.mp3')
@@ -117,4 +109,4 @@ else:
     pbar.close()
     f.close()'''
     #wget.download(new_url.url, new_title + '.mp3')
-    tags(new_title, album_title, image, ts[int(nubmer) - 1], imagetype,ta)
+    
