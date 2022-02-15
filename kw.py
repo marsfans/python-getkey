@@ -28,15 +28,24 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None):
 		m['album']=album'''
 		m.save()
 	elif formats=='ape':
-		m=APEv2File(artist+'-'+song_name+'.'+formats)
-		picure=requests.get(pic).content
-		m['Title']=song_name
-		m['AlbumArtist']=artist
-		m['Album']=album
-		m['Artist']=artist
-		m['Lyrics']=lrc
-		m['COVER ART (FRONT)']=picure
-		m.save()
+		# m=APEv2File(artist+'-'+song_name+'.'+formats)
+		# picure=requests.get(pic).content
+		# m['Title']=song_name
+		# m['AlbumArtist']=artist
+		# m['Album']=album
+		# m['Artist']=artist
+		# m['Lyrics']=lrc
+		# m['COVER ART (FRONT)']=picure
+		# m.save()
+		tags=ID3()
+		picure = requests.get(pic).content
+		tags.add(TIT2(encoding=3, text=song_name))
+		tags.add(TPE1(encoding=3, text=artist))
+		tags.add(TPE2(encoding=3, text=artist))
+		tags.add(TALB(encoding=3, text=album))
+		tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=song_name, data=picure))
+		tags.add(USLT(encoding=3,text=lrc))
+		tags.save(artist+'-'+song_name + '.ape')
 	else:
 		m = FLAC(artist + '-' + song_name + '.' + formats)
 		m['artist'] = artist
@@ -95,8 +104,10 @@ for data in data_list:
 	print(singer_name+'\t'+song_name+'\t'+album)
 	#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
 	tys=input('请输入要下载的音质(1.128k;2.192k;3.224k;4.256k;5.320k;6.ape;7.flac;quit为退)：')
-	if tys=='1':
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br=128kmp3'	
+
+	if tys=='1' or tys=='2' or tys=='3' or tys=='4' or tys=='5':
+		brs={'1':'128kmp3','2':'192kmp3','3':'224kmp3','4':'256kmp3','5':'320kmp3'}
+		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br='+brs[tys]	
 		play_url=requests.get(music_info_url,headers=headers1).text
 		#music_json=requests.get(music_info_url,headers=headers).json()
 		#play_url=music_json['data']['url']
@@ -105,50 +116,6 @@ for data in data_list:
 		else:
 			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
 		tags(song_name,singer_name,album,'mp3',pic=pic,lrc=lrc)
-		print('\n')
-	elif tys=='2':
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br=192kmp3'	
-		play_url=requests.get(music_info_url,headers=headers1).text
-		#music_json=requests.get(music_info_url,headers=headers).json()
-		#play_url=music_json['data']['url']
-		if os.path.exists(singer_name+'-'+song_name+'.mp3')==True:
-			continue
-		else:
-			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
-		tags(song_name, singer_name, album,'mp3', pic=pic,lrc=lrc)
-		print('\n')
-	elif tys=='3':
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br=224kmp3'	
-		play_url=requests.get(music_info_url,headers=headers1).text
-		#music_json=requests.get(music_info_url,headers=headers).json()
-		#play_url=music_json['data']['url']
-		if os.path.exists(singer_name+'-'+song_name+'.mp3')==True:
-			continue
-		else:
-			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
-		tags(song_name, singer_name, album,'mp3', pic=pic,lrc=lrc)
-		print('\n')
-	elif tys=='4':
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br=256kmp3'	
-		play_url=requests.get(music_info_url,headers=headers1).text
-		#music_json=requests.get(music_info_url,headers=headers).json()
-		#play_url=music_json['data']['url']
-		if os.path.exists(singer_name+'-'+song_name+'.mp3')==True:
-			continue
-		else:
-			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
-		tags(song_name, singer_name, album,'mp3', pic=pic,lrc=lrc)
-		print('\n')
-	elif tys=='5':
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br=320kmp3'	
-		play_url=requests.get(music_info_url,headers=headers1).text
-		#music_json=requests.get(music_info_url,headers=headers).json()
-		#play_url=music_json['data']['url']
-		if os.path.exists(singer_name+'-'+song_name+'.mp3')==True:
-			continue
-		else:
-			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
-		tags(song_name, singer_name, album,'mp3', pic=pic,lrc=lrc)
 		print('\n')
 	elif tys=='6':
 		ape=KuWo('1000kape',str(rid))
