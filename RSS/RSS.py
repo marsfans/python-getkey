@@ -3,7 +3,7 @@ import time
 from tqdm import tqdm
 from mutagen.id3 import TIT2, TPE1, TPE2, TALB, ID3, APIC, TYER
 from mutagen.mp3 import MP3
-from RSS_data import rss_data, show_All
+from RSS_data import rss_data, show_All,add_show
 import re
 from prettytable import PrettyTable
 from downloads import downloads
@@ -36,9 +36,16 @@ def datetimes(t):
 
 
 print(show_All())
-keys = input('输入要下载的节目：')
+keys = input('输入要下载的节目(1.添加电台)：')
+if keys=='1':
+    add_show()
+    exit()
+else:
+    pass
 url = rss_data(keys)
-index = requests.get(url).text
+indexs = requests.get(url)
+indexs.encoding='utf-8'
+index=indexs.text
 #print(index)
 title = re.findall('.*?<title>(.*?)</title>.*?', index)[2:]
 urls = re.findall('.*?<enclosure url="(.*?)".*?', index)

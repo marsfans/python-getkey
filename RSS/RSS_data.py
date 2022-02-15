@@ -1,5 +1,6 @@
-import os
-import json
+import os,json
+import requests
+from bs4 import BeautifulSoup
 from prettytable import PrettyTable
 
 def rss_data(key):
@@ -27,4 +28,19 @@ def show_All():
         table.add_row([i])
     f.close()
     return table
-#print(rss_data('故事'))
+def add_show():
+    urls=input('请输入要添加的节目：')
+    res = requests.get(url=urls)
+    res.encoding='utf-8'
+    soup = BeautifulSoup(res.text, "lxml")
+    titles=soup.title.string
+    print(titles)
+    with open('RSS_data.json','rb') as f:
+        json_ob=json.load(f)
+    y={titles:urls}
+    json_ob['data'].update(y)
+    f.close()
+    with open('RSS_data.json','w',encoding='utf-8') as wf:
+        json.dump(json_ob,wf,indent=4,ensure_ascii=False)
+    wf.close()
+#print(add_show('https://anobody.im/podcast/rss.xml'))
