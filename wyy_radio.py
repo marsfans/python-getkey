@@ -1,6 +1,7 @@
 import requests
 import json
 import time
+from mutagen.mp4 import MP4, MP4Cover
 from prettytable import PrettyTable
 import wget
 import os
@@ -19,30 +20,57 @@ def vdieo_download(url,name,formats):
 	print(name)
 	wget.download(url,name+'.'+formats)
 
-def tags(title,ablum,artist,pic=None,lrc=None,year=None,track=None):
-	tags=ID3()
-	tags.add(TIT2(encoding=3, text=title))
-	tags.add(TPE1(encoding=3, text=artist))
-	tags.add(TPE2(encoding=3, text=artist))
-	tags.add(TALB(encoding=3, text=ablum))
-	if year!=None:
-		tags.add(TYER(encoding=3,text=year))
-	else:
-		pass
-	if pic!=None:
-		pic_data=requests.get(pic).content
-		tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=title, data=pic_data))
-	else:
-		pass
-	if lrc!=None:
-		tags.add(USLT(encoding=3,text=lrc))
-	else:
-		pass
-	if track!=None:
-		tags.add(TRCK(encoding=3,text=track))
-	else:
-		pass
-	tags.save(title+'.mp3')
+def tags(title,artist,format,ablum=None,pic=None,lrc=None,year=None,track=None,commot=None):
+	if format=='mp3':
+		tags=ID3()
+		tags.add(TIT2(encoding=3, text=title))
+		tags.add(TPE1(encoding=3, text=artist))
+		tags.add(TPE2(encoding=3, text=artist))
+		if ablum!=None:
+			tags.add(TALB(encoding=3, text=ablum))
+		else:
+			pass
+		if year!=None:
+			tags.add(TYER(encoding=3,text=year))
+		else:
+			pass
+		if pic!=None:
+			pic_data=requests.get(pic).content
+			tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=title, data=pic_data))
+		else:
+			pass
+		if lrc!=None:
+			tags.add(USLT(encoding=3,text=lrc))
+		else:
+			pass
+		if track!=None:
+			tags.add(TRCK(encoding=3,text=track))
+		else:
+			pass
+		tags.save(title+'.'+format)
+	elif format=='mp4':
+		m = MP4(artist + '-' + title + '.' + format)
+		m['aART'] = artist
+		m['\xa9ART'] = artist
+		m['\xa9nam'] = title
+		if pic != None:
+			m['\xa9alb'] = ablum
+		else:
+			pass
+		if pic != None:
+			m['\xa9lyr'] = lrc
+		else:
+			pass
+		if pic!=None:
+			imagedata = requests.get(pic).content
+			m['covr'] = [MP4Cover(imagedata, imageformat=MP4Cover.FORMAT_JPEG)]
+		else:
+			pass
+		if commot!=None:
+			m['\xa9cmt']=commot
+		else:
+			pass
+		m.save()
 	
 
 def song(search_url):
@@ -143,13 +171,14 @@ def radio(search_url):
 	else:
 		download(ida[int(ind)-1],titles[int(ind)-1])
 		pic=coverUrls[int(ind)-1]
-		tags(titles[int(ind)-1],ab,ar,pic=pic,track=ind,year=ots[int(ind)-1])
+		tags(titles[int(ind)-1],ar,'mp3',ab,pic=pic,track=ind,year=ots[int(ind)-1])
 
 def mv(search_url):
 	res=requests.get(search_url,headers=headers).json()
 	mv_ids=[]
 	mv_names=[]
 	mv_artists=[]
+	mv_comm=[]
 	tables=PrettyTable(['序号','表演者','歌名','注释'])
 	lists=res['result']['mvs']
 	i=0
@@ -163,22 +192,24 @@ def mv(search_url):
 		mv_ids.append(mv_id)
 		mv_names.append(mv_name)
 		mv_artists.append(mv_artist)
+		mv_comm.append(brief)
 	print(tables)
 	ind=input('选择下载第几个(q为退出)：')
 	mv_urls='https://autumnfish.cn/mv/url?id='+str(mv_ids[int(ind)-1])+'&r=1080'
 	mv_url=requests.get(mv_urls,headers=headers).json()
 	mv_play=mv_url['data']['url']
 	if ind=='q':
-		print('')
+		exit()
 	else:
 		vdieo_download(mv_play,mv_artists[int(ind)-1]+'-'+mv_names[int(ind)-1],'mp4')
+		tags(mv_names[int(ind)-1],mv_artists[int(ind)-1],'mp4',commot=mv_comm[int(ind)-1])
 
 def main():
 	print(' 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频, 1018:综合')
-	types_json={'1': '单曲', '10': '专辑', '100': '歌手', '1000': '歌单', '1002': '用户', '1004': 'MV', '1006': '歌词', '1009': '电台', '1014': '视频', '1018':'综合'}
+	# types_json={'1': '单曲', '10': '专辑', '100': '歌手', '1000': '歌单', '1002': '用户', '1004': 'MV', '1006': '歌词', '1009': '电台', '1014': '视频', '1018':'综合'}
 	keys=input('请输入类型：')
 	keyword=input('请输入关键字：')
-	key=types_json[keys]
+	# key=types_json[keys]
 	search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
 	if keys=='1':
 		song(search_url)
