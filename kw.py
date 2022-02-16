@@ -6,7 +6,7 @@ import math
 import pprint
 from kw_dl import KuWo
 from mutagen.mp3 import MP3
-from mutagen.apev2 import APEv2File
+from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.flac import FLAC, Picture
 import eyed3
@@ -35,7 +35,8 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None):
 		# m['Album']=album
 		# m['Artist']=artist
 		# m['Lyrics']=lrc
-		# m['COVER ART (FRONT)']=picure
+		# #cover_file=song_name+'jpg'
+		# m['COVER ART (FRONT)']=APEValue(picure,BINARY)
 		# m.save()
 		tags=ID3()
 		picure = requests.get(pic).content
@@ -45,7 +46,7 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None):
 		tags.add(TALB(encoding=3, text=album))
 		tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=song_name, data=picure))
 		tags.add(USLT(encoding=3,text=lrc))
-		tags.save(artist+'-'+song_name + '.ape')
+		tags.save(artist+'-'+song_name + '.'+formats)
 	else:
 		m = FLAC(artist + '-' + song_name + '.' + formats)
 		m['artist'] = artist

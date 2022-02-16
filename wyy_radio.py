@@ -4,20 +4,46 @@ import time
 from prettytable import PrettyTable
 import wget
 import os
+from mutagen.id3 import ID3,APIC,TPE2,TALB,TYER,TIT2,TPE1,USLT,TRCK
 
 headers={
 	    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
 	}
 def download(id1,name):
 	url1='https://music.163.com/song/media/outer/url?id='+str(id1)+'.mp3'
-	url2=requests.get(url1,headers=headers)
+	url2=requests.get(url1,headers=headers,stream=True)
 	print(name)
-	#os.system('aria2c '+str(url2.url)+' -o '+name+'.mp3')
 	wget.download(url2.url,name+'.mp3')
 
 def vdieo_download(url,name,formats):
 	print(name)
 	wget.download(url,name+'.'+formats)
+
+def tags(title,ablum,artist,pic=None,lrc=None,year=None,track=None):
+	tags=ID3()
+	tags.add(TIT2(encoding=3, text=title))
+	tags.add(TPE1(encoding=3, text=artist))
+	tags.add(TPE2(encoding=3, text=artist))
+	tags.add(TALB(encoding=3, text=ablum))
+	if year!=None:
+		tags.add(TYER(encoding=3,text=year))
+	else:
+		pass
+	if pic!=None:
+		pic_data=requests.get(pic).content
+		tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=title, data=pic_data))
+	else:
+		pass
+	if lrc!=None:
+		tags.add(USLT(encoding=3,text=lrc))
+	else:
+		pass
+	if track!=None:
+		tags.add(TRCK(encoding=3,text=track))
+	else:
+		pass
+	tags.save(title+'.mp3')
+	
 
 def song(search_url):
 	res=requests.get(search_url,headers=headers).json()
@@ -45,23 +71,30 @@ def song(search_url):
 		download(idlist[int(ind)-1],artistlist[int(ind)-1]+'-'+namelist[int(ind)-1])
 
 def albums(search_url):
-	
+	print('')
 
 def playlist(search_url):
+	print('')
 
-
-def radio(res):
+def radio(search_url):
+	res=requests.get(search_url,headers=headers).json()
 	tables=PrettyTable(['播客主','名称'])
 	radio_list=res['result']['djRadios']
 	radio_list1=[]
+	anames=[]
+	abnames=[]
 	for talk_shows in radio_list:
 		aid=talk_shows['id']
 		abname=talk_shows['dj']['nickname']
 		aname=talk_shows['name']
-		tables.add_row([aname,abname])
+		tables.add_row([abname,aname])
 		radio_list1.append(aid)
+		abnames.append(abname)
+		anames.append(aname)
 	print(tables)
 	ines=input('选择哪个播客节目：')
+	ar=abnames[int(ines)-1]
+	ab=anames[int(ines)-1]
 	ids=str(radio_list1[int(ines)-1])
 	'''key=input('请输入链接：')
 	ids=key.replace('https://music.163.com/#/djradio?id=','')'''
@@ -79,9 +112,12 @@ def radio(res):
 	url1='https://autumnfish.cn/dj/program?rid='+ids+'&limit='+str(nub)+'&asc=true'
 	#print(url1)
 	a=requests.get(url1,headers=headers).json()
+	#print(a)
 	lists=a['programs']
 	titles=[]
 	ida=[]
+	coverUrls=[]
+	ots=[]
 	table=PrettyTable(['编号','标题','播放量','赞','时间','id'])
 	for data_json in lists:
 		t_id=data_json['mainTrackId']
@@ -90,10 +126,13 @@ def radio(res):
 		serialNum=data_json['serialNum']
 		likedCount=data_json['likedCount']
 		createTime=data_json['createTime']
+		coverUrl=data_json['coverUrl']
 		timea=time.localtime(createTime/1000)
 		ot=time.strftime("%Y-%m-%d %H:%M:%S",timea)
 		titles.append(t_name)
 		ida.append(t_id)
+		coverUrls.append(coverUrl)
+		ots.append(ot)
 		#print(str(serialNum)+'\t'+t_name,str(listenerCount)+'\t'+str(likedCount)+'\t'+ot+'\t'+str(t_id))
 		table.add_row([str(serialNum),t_name,str(listenerCount),str(likedCount),ot,str(t_id)])
 	#table.set_style(SINGLE_BORDER)
@@ -103,8 +142,11 @@ def radio(res):
 		print('')
 	else:
 		download(ida[int(ind)-1],titles[int(ind)-1])
+		pic=coverUrls[int(ind)-1]
+		tags(titles[int(ind)-1],ab,ar,pic=pic,track=ind,year=ots[int(ind)-1])
 
-def mv(res):
+def mv(search_url):
+	res=requests.get(search_url,headers=headers).json()
 	mv_ids=[]
 	mv_names=[]
 	mv_artists=[]
@@ -133,33 +175,29 @@ def mv(res):
 
 def main():
 	print(' 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频, 1018:综合')
+	types_json={'1': '单曲', '10': '专辑', '100': '歌手', '1000': '歌单', '1002': '用户', '1004': 'MV', '1006': '歌词', '1009': '电台', '1014': '视频', '1018':'综合'}
 	keys=input('请输入类型：')
 	keyword=input('请输入关键字：')
+	key=types_json[keys]
+	search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
 	if keys=='1':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
 		song(search_url)
 	elif keys=='10':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
 		albums(search_url)
 	elif keys=='100':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		print('')
 	elif keys=='1000':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
 		playlist(search_url)
 	elif keys=='1004':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
-		res=requests.get(search_url,headers=headers).json()
-		mv(res)
+		mv(search_url)
 	elif keys=='1006':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
+		print('')
 	elif keys=='1009':
-		search_url='https://autumnfish.cn/search?keywords='+keyword+'&type='+keys
-		res=requests.get(search_url,headers=headers).json()
-		radio(res)
+		radio(search_url)
 	elif keys=='1014':
-		search_url='https://autumnfish.cn/search?keywords='+keys+'&type='+keys
+		print('')
 	elif keys=='1018':
-		search_url='https://autumnfish.cn/search?keywords='+keys+'&type='+keys
+		print('')
 	else:
 		print('输入为空！')
 
