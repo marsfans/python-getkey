@@ -73,7 +73,12 @@ def video(items):
     print(v_json)
 
 def media_ft(ep,title):
-    urlv=''
+    print(ep,title)
+    urlv='http://api.bilibili.com/pgc/view/web/season?ep_id='+str(ep)
+    req=requests.get(urlv,headers=headers).json()['result']['episodes']
+    for i in range(len(req)):
+        print(req[i])
+
 
 def search():
     keys = input('输入关键字：')
@@ -106,7 +111,7 @@ def search():
         print(table)
         ind=input('请输入要下载那个')
         data=dic['data'][int(ind)-1]
-        media_ft(data['eid'])
+        media_ft(data['eid'],data['title'])
     else:
         pass
 
