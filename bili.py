@@ -97,27 +97,38 @@ def video(title,author,bvid,pic,desc):
     av_list=[]
     urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=0&fnval=80&fnver=0&fourk=1'
     v_json = requests.get(urlv, headers=headers).json()
-    v_play = v_json['data']['dash']['video'][1]['baseUrl']
-    a_play = v_json['data']['dash']['audio'][0]['baseUrl']
-    av_list.append(v_play)
-    av_list.append(a_play)
-    av = input('是否要下载视频（v/a)：')
-    if av == 'v':
-        for j in range(len(av_list)):
-            video_download(title.replace(' ', ''), av_list[j], str(j))
-        os.system(f"ffmpeg -i {title.replace(' ', '')}[0].m4s -i {title.replace(' ', '')}[1].m4s -vcodec copy -acodec copy {title.replace(' ', '_')}.mp4")
+    v_play = v_json['data']['dash']['video']
+    a_play = v_json['data']['dash']['audio']
+    avs=v_play+a_play
+    # print(avs)
+    table=PrettyTable(['id','类型','编码','分辨率'])
+    for js in avs:
+        av_id=js['id']
+        av_codecs=js['codecs']
+        av_type=js['mime_type']
+        hw=str(js['height'])+'x'+str(js['width'])
+        if hw=='0x0':
+            hw=None
+        else:
+            pass
+        table.add_row([av_id,av_type,av_codecs,hw])
+    print(table)
+    av = input('是否要下载视频/音频（e.1+7/7)：')
+    if '+' in av and 2==len(av.split('+')):
+        av_list=av.split('+')
+        for j in av_list:
+            video_download(title.replace(' ', ''), avs[int(j)-1]['baseUrl'], j)
+        os.system(f"ffmpeg -i {title.replace(' ', '')}[{av_list[0]}].m4s -i {title.replace(' ', '')}[{av_list[1]}].m4s -vcodec copy -acodec copy {title.replace(' ', '_')}.mp4")
         os.rename(title.replace(' ', '_') + '.mp4', title.replace('_', ' ') + '.mp4')
-        os.remove(title.replace(' ', '') + '[0].m4s')
-        os.remove(title.replace(' ', '') + '[1].m4s')
+        os.remove(f"{title.replace(' ', '')}[{av_list[0]}].m4s")
+        os.remove(f"{title.replace(' ', '')}[{av_list[1]}].m4s")
         tags(title, 'mp4', pic=pic, Comment=desc)
-    elif av=='a':
-        download(title.replace(' ', ''),author,'m4s',av_list[1])
+    else:
+        download(title.replace(' ', ''),author,'m4s',avs[int(av)-1]['baseUrl'])
         os.system('ffmpeg -i '+author+'-'+title.replace(' ', '')+'.m4s -acodec copy '+author+'-'+title.replace(' ', '_')+'.m4a')
         os.rename(author+'-'+title.replace(' ', '_') + '.m4a', author+'-'+title.replace('_', ' ') + '.m4a')
         os.remove(author+'-'+title.replace(' ','') + '.m4s')
         tags(title,'m4a',author,pic=pic,Comment=desc)
-    else:
-        pass
 
 def media_ft(ep,title,s):
     print(ep,title)
