@@ -11,10 +11,18 @@ headers = {
 }
 
 
-def tags(song_name, artist, types, album=None, lrc=None, pic=None, Comment=None):
-    m = MP4(artist + '-' + song_name + '.' + types)
-    m['aART'] = artist
-    m['\xa9ART'] = artist
+def tags(song_name, types, artist=None, album=None, lrc=None, pic=None, Comment=None):
+    if artist!=None:
+        file=artist+'-'+song_name+'.'+types
+    else:
+        file=song_name+'.'+types
+    print(file)
+    m = MP4(file)
+    if types=='m4a':
+        m['aART'] = artist
+        m['\xa9ART'] = artist
+    else:
+        pass
     m['\xa9nam'] = song_name
     if album != None:
         m['\xa9alb'] = album
@@ -24,16 +32,21 @@ def tags(song_name, artist, types, album=None, lrc=None, pic=None, Comment=None)
         m['\xa9cmt'] = Comment
     else:
         pass
-    m['\xa9lyr'] = lrc
-    imagedata = requests.get(pic).content
-    m['covr'] = [MP4Cover(imagedata, imageformat=MP4Cover.FORMAT_JPEG)]
+    if lrc!=None:
+        m['\xa9lyr'] = lrc
+    else:
+        pass
+    if pic!=None:
+        imagedata = requests.get(pic).content
+        m['covr'] = [MP4Cover(imagedata, imageformat=MP4Cover.FORMAT_JPEG)]
+    else:
+        pass
     m.save()
 
-
-def download(title, author, url):
+def download(title, author,format, url):
     r = requests.get(url, headers=headers)
     pbar = tqdm(total=int(r.headers.get('Content-Length')), unit='B', unit_scale=True, desc=title)
-    with(open(author + '-' + title + '.m4a', 'wb')) as f:
+    with(open(author + '-' + title + '.'+format, 'wb')) as f:
         # f.write(url.content)
         for chunk in r.iter_content(chunk_size=1024):
             if chunk:
@@ -43,6 +56,18 @@ def download(title, author, url):
     pbar.close()
     f.close()
 
+def video_download(title, url,j):
+    r = requests.get(url, headers=headers)
+    pbar = tqdm(total=int(r.headers.get('Content-Length')), unit='B', unit_scale=True, desc=title+j)
+    with(open(title +'['+j+ '].m4s', 'wb')) as f:
+        # f.write(url.content)
+        for chunk in r.iter_content(chunk_size=1024):
+            if chunk:
+                f.write(chunk)
+                f.flush()
+                pbar.update(1024)
+    pbar.close()
+    f.close()
 
 def audio():
     IDS = input('输入B站音频链接：').replace('https://www.bilibili.com/audio/au', '')
@@ -61,24 +86,64 @@ def audio():
     else:
         lrc = '[00:00.00]暂无歌词'
     if os.path.exists(author + '-' + title + '.m4a') != True:
-        download(title, author, play_url)
-        tags(title, author, 'm4a', lrc=lrc, pic=cover_url, Comment=intro)
+        download(title, author, 'm4a',play_url)
+        tags(title, 'm4a',author, lrc=lrc, pic=cover_url, Comment=intro)
     else:
         pass
 
-
-def video(items):
-    urlv = 'https://api.bilibili.com/x/player/playurl?bvid=BV1os411m7Ga&cid=2449546657&qn=0&fnval=80&fnver=0&fourk=1'
+def video(title,author,bvid,pic,desc):
+    cid_url='https://api.bilibili.com/x/player/pagelist?bvid='+bvid
+    cid=requests.get(cid_url,headers=headers).json()['data'][0]['cid']
+    av_list=[]
+    urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=0&fnval=80&fnver=0&fourk=1'
     v_json = requests.get(urlv, headers=headers).json()
-    print(v_json)
+    v_play = v_json['data']['dash']['video'][1]['baseUrl']
+    a_play = v_json['data']['dash']['audio'][0]['baseUrl']
+    av_list.append(v_play)
+    av_list.append(a_play)
+    av = input('是否要下载视频（v/a)：')
+    if av == 'v':
+        for j in range(len(av_list)):
+            video_download(title.replace(' ', ''), av_list[j], str(j))
+        os.system(f"ffmpeg -i {title.replace(' ', '')}[0].m4s -i {title.replace(' ', '')}[1].m4s -vcodec copy -acodec copy {title.replace(' ', '_')}.mp4")
+        os.rename(title.replace(' ', '_') + '.mp4', title.replace('_', ' ') + '.mp4')
+        os.remove(title.replace(' ', '') + '[0].m4s')
+        os.remove(title.replace(' ', '') + '[1].m4s')
+        tags(title, 'mp4', pic=pic, Comment=desc)
+    elif av=='a':
+        download(title.replace(' ', ''),author,'m4s',av_list[1])
+        os.system('ffmpeg -i '+author+'-'+title.replace(' ', '')+'.m4s -acodec copy '+author+'-'+title.replace(' ', '_')+'.m4a')
+        os.rename(author+'-'+title.replace(' ', '_') + '.m4a', author+'-'+title.replace('_', ' ') + '.m4a')
+        os.remove(author+'-'+title.replace(' ','') + '.m4s')
+        tags(title,'m4a',author,pic=pic,Comment=desc)
+    else:
+        pass
 
-def media_ft(ep,title):
+def media_ft(ep,title,s):
     print(ep,title)
     urlv='http://api.bilibili.com/pgc/view/web/season?ep_id='+str(ep)
     req=requests.get(urlv,headers=headers).json()['result']['episodes']
-    for i in range(len(req)):
-        print(req[i])
-
+    badge=req[int(s)-1]['badge']
+    cid=req[int(s)-1]['cid']
+    share_copy=req[int(s)-1]['share_copy']
+    bvid=req[int(s)-1]['bvid']
+    if badge=='限免':
+        urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=0&fnval=80&fnver=0&fourk=1'
+        av_list=[]
+        r=requests.get(urls,headers=headers).json()
+        v_play=r['data']['dash']['video'][1]['baseUrl']
+        a_play=r['data']['dash']['audio'][0]['baseUrl']
+        av_list.append(v_play)
+        av_list.append(a_play)
+        for j in range(len(av_list)):
+            video_download(share_copy.replace(' ',''),av_list[j],str(j))
+        os.system(f"ffmpeg -i {share_copy.replace(' ','')}[0].m4s -i {share_copy.replace(' ','')}[1].m4s -vcodec copy -acodec copy {share_copy.replace(' ','_')}.mp4")
+        os.rename(share_copy.replace(' ','_')+'.mp4',share_copy.replace('_',' ')+'.mp4')
+        os.remove(share_copy.replace(' ','')+'[0].m4s')
+        os.remove(share_copy.replace(' ','')+'[1].m4s')
+    else:
+        print('这个是会员视频，暂不能下载')
+        exit()
 
 def search():
     keys = input('输入关键字：')
@@ -89,18 +154,27 @@ def search():
     data = all_items['data']['result']
     # pprint.pprint(data)
     if ty == '1':
+        i_json={'data':[]}
         table = PrettyTable(['序号', 'bv号', '标题', '作者'])
         for i in range(len(data)):
             title = data[i]['title'].replace('<em class="keyword">', '').replace('</em>', '')
             bvid = data[i]['bvid']
             author = data[i]['author']
+            pic='https:'+data[i]['pic']
+            tag=data[i]['tag'].replace(',',';')
+            y={'title':title,'bvid':bvid,'author':author,'pic':pic,'tag':tag}
+            i_json['data'].append(y)
             table.add_row([i + 1, bvid, title, author])
         print(table)
+        ind=input('请输入要下载哪一个：')
+        newi_json=i_json['data'][int(ind)-1]
+        video(newi_json['title'],newi_json['author'],newi_json['bvid'],newi_json['pic'],newi_json['tag'])
     elif ty == '2':
         pass
     elif ty == '3':
         table = PrettyTable(['序号', 'ep号', '标题'])
         eps = data[0]['eps']
+        eps.reverse()
         dic={'data':[]}
         for i in range(len(eps)):
             eid = eps[i]['id']
@@ -109,11 +183,10 @@ def search():
             dic['data'].append(ls)
             table.add_row([i + 1, eid, title])
         print(table)
-        ind=input('请输入要下载那个')
+        ind=input('请输入要下载那个:')
         data=dic['data'][int(ind)-1]
-        media_ft(data['eid'],data['title'])
+        media_ft(data['eid'],data['title'],ind)
     else:
         pass
-
 
 search()
