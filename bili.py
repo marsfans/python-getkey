@@ -91,10 +91,7 @@ def audio():
     else:
         pass
 
-def video(title,author,bvid,pic,desc):
-    cid_url='https://api.bilibili.com/x/player/pagelist?bvid='+bvid
-    cid=requests.get(cid_url,headers=headers).json()['data'][0]['cid']
-    av_list=[]
+def geturl(bvid,cid,title,author=None,pic=None,desc=None):
     urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=0&fnval=80&fnver=0&fourk=1'
     v_json = requests.get(urlv, headers=headers).json()
     v_play = v_json['data']['dash']['video']
@@ -106,13 +103,17 @@ def video(title,author,bvid,pic,desc):
         av_id=js['id']
         av_codecs=js['codecs']
         av_type=js['mime_type']
-        hw=str(js['height'])+'x'+str(js['width'])
+        hw=str(js['width'])+'x'+str(js['height'])
         if hw=='0x0':
             hw=None
         else:
             pass
         table.add_row([av_id,av_type,av_codecs,hw])
     print(table)
+    if author!=None:
+        ta=author+'-'+title.replace(' ', '_')
+    else:
+        ta=title.replace(' ', '_')
     av = input('是否要下载视频/音频（e.1+7/7)：')
     if '+' in av and 2==len(av.split('+')):
         av_list=av.split('+')
@@ -124,11 +125,38 @@ def video(title,author,bvid,pic,desc):
         os.remove(f"{title.replace(' ', '')}[{av_list[1]}].m4s")
         tags(title, 'mp4', pic=pic, Comment=desc)
     else:
-        download(title.replace(' ', ''),author,'m4s',avs[int(av)-1]['baseUrl'])
-        os.system('ffmpeg -i '+author+'-'+title.replace(' ', '')+'.m4s -acodec copy '+author+'-'+title.replace(' ', '_')+'.m4a')
+        download(title.replace(' ', '_'),author,'m4s',avs[int(av)-1]['baseUrl'])
+        os.system('ffmpeg -i '+author+'-'+title.replace(' ', '_')+'.m4s -acodec copy '+author+'-'+title.replace(' ', '_')+'.m4a')
         os.rename(author+'-'+title.replace(' ', '_') + '.m4a', author+'-'+title.replace('_', ' ') + '.m4a')
-        os.remove(author+'-'+title.replace(' ','') + '.m4s')
+        os.remove(author+'-'+title.replace(' ', '_') + '.m4s')
         tags(title,'m4a',author,pic=pic,Comment=desc)
+
+def video(title,author,bvid,pic,desc):
+    cid_url='https://api.bilibili.com/x/player/pagelist?bvid='+bvid
+    cid=requests.get(cid_url,headers=headers).json()['data'][0]['cid']
+    geturl(bvid,cid,title,author=author,pic=pic,desc=desc)
+
+def bangumi(season_id,title):
+    bg_url=f'https://api.bilibili.com/pgc/view/web/season?season_id={season_id}'
+    eps=requests.get(bg_url,headers=headers).json()['result']['episodes']
+    print(title)
+    table=PrettyTable(['标题','bv号','cid','会员'])
+    for item in eps:
+        share_copy=item['share_copy'].replace('《','').replace('》',' ')
+        bvid=item['bvid']
+        cid=item['cid']
+        text=item['badge_info']['text']
+        table.add_row([share_copy,bvid,cid,text])
+    print(table)
+    ep=input('选择下载那个')
+    bv=eps[int(ep)-1]['bvid']
+    t=eps[int(ep)-1]['share_copy'].replace('《','').replace('》','：')
+    cid=eps[int(ep)-1]['cid']
+    text=eps[int(ep)-1]['badge_info']['text']
+    if text=='会员':
+        exit()
+    else:
+        geturl(bv,cid,t)
 
 def media_ft(ep,title,s):
     print(ep,title)
@@ -181,7 +209,19 @@ def search():
         newi_json=i_json['data'][int(ind)-1]
         video(newi_json['title'],newi_json['author'],newi_json['bvid'],newi_json['pic'],newi_json['tag'])
     elif ty == '2':
-        pass
+        table = PrettyTable(['序号', 'ssid号', '标题'])
+        #print(data)
+        j=1
+        mids_titles={'data':[]}
+        for i in data:
+            season_id=i['season_id']
+            title=i['title'].replace('<em class="keyword">','').replace('</em>','')
+            mids_titles['data'].append({'season_id':season_id,'title':title})
+            table.add_row([j,season_id,title])
+            j=j+1
+        print(table)
+        ind=input('选择那个节目：')
+        bangumi(mids_titles['data'][int(ind)-1]['season_id'],mids_titles['data'][int(ind)-1]['title'])
     elif ty == '3':
         table = PrettyTable(['序号', 'ep号', '标题'])
         eps = data[0]['eps']
