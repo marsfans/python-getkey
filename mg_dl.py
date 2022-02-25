@@ -95,8 +95,8 @@ for i in range(len(lists)):
     else:
         pass
     a=a+1
-    print(dic1)
-    print(urls)
+    # print(dic1)
+    # print(urls)
 
     print('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,6.(m4a)ZQ,7.(FLAC)ZQ,quit(退出)(这个只有'+str(len(urls))+'个格式)')
     ty=input('请输入数字：')
@@ -122,14 +122,14 @@ for i in range(len(lists)):
         tags(name, singer_name, album_name, 'mp3', lrc=lyric, pic=img)
         print('下载完成')
     elif ty=='4' or ty=='6':
-        if os.path.exists(singer_name + '-' + name + '.mp3') == True:
+        if os.path.exists(singer_name + '-' + name + '.m4a') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
         tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img)
         print('下载完成')
     elif ty=='5' or ty=='7':
-        if os.path.exists(singer_name + '-' + name + '.mp3') == True:
+        if os.path.exists(singer_name + '-' + name + '.flac') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.flac')
