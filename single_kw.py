@@ -38,7 +38,7 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
         else:
             pass
         if desc!=None:
-            m['COMM']=COMM(encoding=3,text=desc)
+            m['COMM']=COMM(encoding=3,desc=desc,text=desc)
         else:
             pass
         '''m['artist']=artist
@@ -74,7 +74,7 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
         else:
             pass
         if desc!=None:
-            tags.add(DESC(encoding=3,text=desc))
+            tags.add(COMM(encoding=3,desc=desc,text=desc))
         else:
             pass
         tags.save(artist+'-'+song_name + '.'+formats)
@@ -96,11 +96,12 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
         else:
             pass
         if track!=None:
-            m['track']=str(track)
+            # m['tracknumber']=str(track)
+            m['tracktotal']=str(track)
         else:
             pass
         if desc!=None:
-            m['comment']=desc
+            m['description']=desc
         else:
             pass
         m.save()
@@ -172,17 +173,17 @@ def downloads(rid,songName,artist,album,i,desc,date,lrc,pic):
         exit()
     else:
         pass
-
-key=input('请输入单曲的id：')
-if ',' in key:
-    indexs=key.split(',')
-    for j in indexs:
-        S=songinfo(j)
+if __name__ == '__main__':
+    key=input('请输入单曲的id：')
+    if ',' in key:
+        indexs=key.split(',')
+        for j in indexs:
+            S=songinfo(j)
+            print(S[0]+'\t'+S[1]+'\t'+S[2])
+            downloads(j,S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7])
+    else:
+        S=songinfo(key)
         print(S[0]+'\t'+S[1]+'\t'+S[2])
-        downloads(j,S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7])
-else:
-    S=songinfo(key)
-    print(S[0]+'\t'+S[1]+'\t'+S[2])
-    downloads(key,S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7])
+        downloads(key,S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7])
 # https://raw.githubusercontent.com/pojiezhiyuanjun/freev2/master/1219.txt
 # https://cdn.jsdelivr.net/gh/changfengoss/pub@main/data/2021_12_20/bxBnqF.txt

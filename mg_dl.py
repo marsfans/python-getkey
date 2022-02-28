@@ -1,34 +1,74 @@
-import os
+import os 
 import requests
 import json
+import re
 import wget
 from mutagen.mp3 import MP3
 from mutagen.flac import FLAC,Picture
 from mutagen.mp4 import MP4,MP4Cover
-import mutagen.id3
-from mutagen.easyid3 import EasyID3
-import eyed3
+from mutagen.id3 import ID3,TIT2,TPE1,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
+from bs4 import BeautifulSoup
 
+
+headers = {
+    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36'}
+def album_info(mid,ablum_id):
+    urls=f'https://music.migu.cn/v3/music/album/{ablum_id}?from=migu'
+    res=requests.get(urls,headers=headers).text
+    # print(res)
+    date=re.findall("<div class=\"pub-date\">(.*?)</div>",res)[0].replace('<span>发行时间：</span>','')
+    mids=re.findall('data-mid="(.*?)"',res)
+    # desc=re.findall('.*?<div class="intro" title="(+d)">.*?',res)[0].replace('\u3000','')
+    bs=BeautifulSoup(res,'lxml')
+    desc=bs.find('div',class_='intro').get('title')
+    new_mids=list(set(mids))
+    new_mids.sort(key=mids.index)
+    for i in range(len(new_mids)):
+        if mid==new_mids[i]:
+            break
+        else:
+            pass
+    i=i+1
+    return date,i,len(new_mids),desc
 key=input('请输入歌名:')
 url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
-headers = {
-    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', }
 text=requests.get(url,headers=headers)
 dics=json.loads(text.text)
 #print(dics)
 a=1
 lists=dics['songResultData']['result']
-def tags(song_name, artist, album, types, lrc=None, pic=None):
+def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=None,tracks=None,desc=None):
     if types == 'mp3':
-        m = eyed3.load(artist + '-' + song_name + '.mp3')
-        m.tag.title = song_name
-        m.tag.artist = artist
-        m.tag.album_artist = artist
-        m.tag.album = album
-        imagedata = requests.get(pic).content
-        m.tag.images.set(3, imagedata, "image/jpeg", song_name)
-        m.tag.lyrics.set(lrc)
-        m.tag.save()
+        # m = eyed3.load(artist + '-' + song_name + '.mp3')
+        # m.tag.title = song_name
+        # m.tag.artist = artist
+        # m.tag.album_artist = artist
+        # m.tag.album = album
+        # if year!=None or track!=None or tracks!=None or desc!=None:
+        #     m.tag.year=year
+        #     m.tag.track=str(track)
+        #     m.tag.comment=desc
+        # else:
+        #     pass
+        # imagedata = requests.get(pic).content
+        # m.tag.images.set(3, imagedata, "image/jpeg", song_name)
+        # m.tag.lyrics.set(lrc)
+        # m.tag.save()
+        m=MP3(artist+'-'+song_name+'.'+types,ID3=ID3)
+        picure=requests.get(pic).content
+        m['TIT2']=TIT2(encoding=3,text=song_name)
+        m['TPE1'] = TPE1(encoding=3, text=artist)
+        m['TPE2'] =TPE2(encoding=3,text=artist)
+        m['TALB'] =TALB(encoding=3,text=album)
+        m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
+        m['USLT']=USLT(encoding=3,lang='eng',text=lrc)
+        if track!=None or year!=None or desc!=None:
+            m['TRCK']=TRCK(encoding=3,text=str(track))
+            m['TYER']=TYER(encoding=3,text=year)
+            m['COMM']=COMM(encoding=3,desc=desc,text=desc)
+        else:
+            pass
+        m.save(artist + '-' + song_name + '.' + types)
     elif types == 'flac':
         m = FLAC(artist + '-' + song_name + '.' + types)
         m['artist'] = artist
@@ -42,6 +82,13 @@ def tags(song_name, artist, album, types, lrc=None, pic=None):
         m.add_picture(image)
         m['lyrics']=lrc
         m['album'] = album
+        if year!=None or track!=None or tracks!=None or desc!=None:
+            m['year']=year
+            m['tracknumber']=str(track)
+            m['tracktotal']=str(tracks)
+            m['description']=desc
+        else:
+            pass
         m.save()
     else:
         m = MP4(artist + '-' + song_name + '.' + types)
@@ -50,14 +97,26 @@ def tags(song_name, artist, album, types, lrc=None, pic=None):
         m['\xa9nam'] = song_name
         m['\xa9alb'] = album
         m['\xa9lyr']=lrc
+        if year!=None or track!=None or tracks!=None or desc!=None:
+            m['\xa9day']=year
+            m['trkn']=[(track,tracks)]
+            m['\xa9cmt']=desc
+        else:
+            pass
         imagedata = requests.get(pic).content
         m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
         m.save()
 for i in range(len(lists)):
     urls = []
     name=dics['songResultData']['result'][i]['name']
+    mid=dics['songResultData']['result'][i]['id']
     singer_name=dics['songResultData']['result'][i]['singers'][0]['name']
     album_name = dics['songResultData']['result'][i]['albums'][0]['name']
+    album_id=dics['songResultData']['result'][i]['albums'][0]['id']
+    if album_id!='':
+        date=album_info(mid,album_id)
+    else:
+        date=(None,None,None,None)
     lyric1=dics['songResultData']['result'][i]['lyricUrl']
     lyric2=dics['songResultData']['result'][i]['trcUrl']
     lyrics=[lyric1,lyric2]
@@ -100,40 +159,26 @@ for i in range(len(lists)):
 
     print('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,6.(m4a)ZQ,7.(FLAC)ZQ,quit(退出)(这个只有'+str(len(urls))+'个格式)')
     ty=input('请输入数字：')
-    if ty=='1':
+    if ty=='1' or ty=='2' or ty=='3':
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
             continue
         else:
             wget.download(urls[int(ty)-1],singer_name+'-'+name+'.mp3')
-        tags(name,singer_name,album_name,'mp3',lrc=lyric,pic=img)
-        print('下载完成')
-    elif ty=='2':
-        if os.path.exists(singer_name + '-' + name + '.mp3') == True:
-            continue
-        else:
-            wget.download(urls[int(ty)-1], singer_name + '-' + name + '.mp3')
-        tags(name, singer_name, album_name, 'mp3', lrc=lyric, pic=img)
-        print('下载完成')
-    elif ty=='3':
-        if os.path.exists(singer_name + '-' + name + '.mp3') == True:
-            continue
-        else:
-            wget.download(urls[int(ty)-1], singer_name + '-' + name + '.mp3')
-        tags(name, singer_name, album_name, 'mp3', lrc=lyric, pic=img)
+        tags(name,singer_name,album_name,'mp3',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
         print('下载完成')
     elif ty=='4' or ty=='6':
         if os.path.exists(singer_name + '-' + name + '.m4a') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
-        tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img)
+        tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
         print('下载完成')
     elif ty=='5' or ty=='7':
         if os.path.exists(singer_name + '-' + name + '.flac') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.flac')
-        tags(name,singer_name,album_name,'flac',lrc=lyric,pic=img)
+        tags(name,singer_name,album_name,'flac',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
         print('下载完成')
     elif ty=='quit':
         break

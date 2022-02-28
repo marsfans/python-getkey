@@ -12,7 +12,7 @@ from mutagen.flac import FLAC, Picture
 import eyed3
 from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT
 
-def tags(song_name,artist,album,formats,pic=None,lrc=None):
+def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,track=None):
 	if formats=='mp3':
 		m=MP3(artist+'-'+song_name+'.'+formats,ID3=ID3)
 		picure=requests.get(pic).content
@@ -62,7 +62,7 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None):
 		m['album'] = album
 		m.save()
 key=input('请输入歌名：')
-url='http://www.kuwo.cn/api/www/search/searchMusicBykeyWord?key='+key+'&pn=1&rn=10'
+url='http://www.kuwo.cn/api/www/search/searchMusicBykeyWord?key='+key+'&pn=1&rn=30&httpsStatus=1'
 headers={
 	'Cookie': '_ga=GA1.2.1897142952.1639460786; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1640077078,1640149603,1640486246,1640825524; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1640825524; _gid=GA1.2.467871692.1640825524; _gat=1; kw_token=X7O936HRC8E',
 	'csrf': 'X7O936HRC8E',
@@ -77,7 +77,7 @@ headers1={
 response=requests.get(url=url,headers=headers)
 json_data=response.json()
 data_list=json_data['data']['list']
-#print(data_list)
+print(data_list)
 for data in data_list:
 	song_name=data['name'].replace('&nbsp;',' ')
 	singer_name=data['artist'].replace('&nbsp;',' ')
@@ -105,7 +105,6 @@ for data in data_list:
 	print(singer_name+'\t'+song_name+'\t'+album)
 	#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
 	tys=input('请输入要下载的音质(1.128k;2.192k;3.224k;4.256k;5.320k;6.ape;7.flac;quit为退)：')
-
 	if tys=='1' or tys=='2' or tys=='3' or tys=='4' or tys=='5':
 		brs={'1':'128kmp3','2':'192kmp3','3':'224kmp3','4':'256kmp3','5':'320kmp3'}
 		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br='+brs[tys]	
