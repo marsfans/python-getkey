@@ -81,7 +81,6 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 			pass
 		m.save()
 def album_info(rid,albumid):
-	print(type(rid))
 	album_url=f'https://www.kuwo.cn/api/www/album/albumInfo?albumId={albumid}&pn=1&rn=100&httpsStatus=1'
 	data=requests.get(album_url,headers=headers).json()
 	desc=data['data']['albuminfo']
@@ -94,7 +93,6 @@ def album_info(rid,albumid):
 		else:
 		    pass
 	i=i+1
-	print(i)
 	return i,desc,date,len(musiclist)
 
 key=input('请输入歌名：')
