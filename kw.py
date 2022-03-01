@@ -10,9 +10,9 @@ from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.flac import FLAC, Picture
 import eyed3
-from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT
+from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT,TRCK,TYER,COMM
 
-def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,track=None):
+def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,track=None,tracks=None):
 	if formats=='mp3':
 		m=MP3(artist+'-'+song_name+'.'+formats,ID3=ID3)
 		picure=requests.get(pic).content
@@ -22,6 +22,12 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 		m['TALB'] =TALB(encoding=3,text=album)
 		m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
 		m['USLT']=USLT(encoding=3,lang='eng',text=lrc)
+		if date!=None or track!=None or desc!=None:
+			m['TRCK']=TRCK(encoding=3,text=str(track))
+			m['TYER']=TYER(encoding=3,text=date)
+			m['COMM']=COMM(encoding=3,desc=desc,text=desc)
+		else:
+			pass
 		'''m['artist']=artist
 		m['title']=song_name
 		m['albumartist']=artist
@@ -46,6 +52,12 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 		tags.add(TALB(encoding=3, text=album))
 		tags.add(APIC(encoding=3, mime='image/jpeg', type=3, desc=song_name, data=picure))
 		tags.add(USLT(encoding=3,text=lrc))
+		if date!=None or track!=None or desc!=None:
+			tags.add(TRCK(encoding=3,text=str(track)))
+			tags.add(TYER(encoding=3,text=date))
+			tags.add(COMM(encoding=3,desc=desc,text=desc))
+		else:
+			pass
 		tags.save(artist+'-'+song_name + '.'+formats)
 	else:
 		m = FLAC(artist + '-' + song_name + '.' + formats)
@@ -60,7 +72,31 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 		m.add_picture(image)
 		m['lyrics']=lrc
 		m['album'] = album
+		if date!=None or track!=None or desc!=None:
+		    m['year']=date
+		    m['tracknumber']=str(track)
+		    m['tracktotal']=str(tracks)
+		    m['description']=desc
+		else:
+			pass
 		m.save()
+def album_info(rid,albumid):
+	print(type(rid))
+	album_url=f'https://www.kuwo.cn/api/www/album/albumInfo?albumId={albumid}&pn=1&rn=100&httpsStatus=1'
+	data=requests.get(album_url,headers=headers).json()
+	desc=data['data']['albuminfo']
+	date=data['data']['releaseDate']
+	musiclist=data['data']['musicList']
+	for i in range(len(musiclist)):
+		aid=musiclist[i]['musicrid'].replace('MUSIC_','')
+		if str(rid)==aid:
+			break
+		else:
+		    pass
+	i=i+1
+	print(i)
+	return i,desc,date,len(musiclist)
+
 key=input('请输入歌名：')
 url='http://www.kuwo.cn/api/www/search/searchMusicBykeyWord?key='+key+'&pn=1&rn=30&httpsStatus=1'
 headers={
@@ -77,11 +113,12 @@ headers1={
 response=requests.get(url=url,headers=headers)
 json_data=response.json()
 data_list=json_data['data']['list']
-print(data_list)
+# print(data_list)
 for data in data_list:
-	song_name=data['name'].replace('&nbsp;',' ')
-	singer_name=data['artist'].replace('&nbsp;',' ')
-	album=data['album'].replace('&nbsp;',' ')
+	song_name=data['name'].replace('&nbsp;',' ').replace("&apos;","'")
+	singer_name=data['artist'].replace('&nbsp;',' ').replace("&apos;","'")
+	album=data['album'].replace('&nbsp;',' ').replace("&apos;","'")
+	albumid=data['albumid']
 	rid=data['rid']
 	pic=data['pic'].replace('120','1000')
 	if '-' in song_name:
@@ -101,6 +138,10 @@ for data in data_list:
 			t=time.strftime('%M:%S',time.gmtime(float(times)))
 			lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 	print(rid)
+	if albumid!=None:
+		info=album_info(rid,albumid)
+	else:
+		info=(None,None,None)
 	#print(lrc)
 	print(singer_name+'\t'+song_name+'\t'+album)
 	#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
@@ -115,7 +156,7 @@ for data in data_list:
 			continue
 		else:
 			wget.download(play_url,singer_name+'-'+song_name+'.mp3')
-		tags(song_name,singer_name,album,'mp3',pic=pic,lrc=lrc)
+		tags(song_name,singer_name,album,'mp3',pic=pic,lrc=lrc,date=info[2],desc=info[1],track=info[0])
 		print('\n')
 	elif tys=='6':
 		ape=KuWo('1000kape',str(rid))
@@ -123,7 +164,7 @@ for data in data_list:
 			pass
 		else:
 			wget.download(ape,singer_name+'-'+song_name+'.ape')
-			tags(song_name, singer_name, album,'ape', pic=pic,lrc=lrc)
+			tags(song_name, singer_name, album,'ape', pic=pic,lrc=lrc,date=info[2],desc=info[1],track=info[0])
 			print('\n')
 	elif tys=='7':
 		flac=KuWo('2000kflac',str(rid))
@@ -131,7 +172,7 @@ for data in data_list:
 			pass
 		else:
 			wget.download(flac,singer_name+'-'+song_name+'.flac')
-			tags(song_name, singer_name, album,'flac', pic=pic,lrc=lrc)
+			tags(song_name, singer_name, album,'flac', pic=pic,lrc=lrc,date=info[2],desc=info[1],track=info[0],tracks=info[3])
 			print('\n')
 	elif tys=='quit':
 		break

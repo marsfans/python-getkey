@@ -20,7 +20,7 @@ def album_info(mid,ablum_id):
     mids=re.findall('data-mid="(.*?)"',res)
     # desc=re.findall('.*?<div class="intro" title="(+d)">.*?',res)[0].replace('\u3000','')
     bs=BeautifulSoup(res,'lxml')
-    desc=bs.find('div',class_='intro').get('title')
+    desc=bs.find('div',class_='intro').get('title').replace('\u3000','')
     new_mids=list(set(mids))
     new_mids.sort(key=mids.index)
     for i in range(len(new_mids)):
