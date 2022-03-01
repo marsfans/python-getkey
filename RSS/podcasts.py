@@ -16,12 +16,16 @@ headers={
 def tags(song_name, artist, album, types, pic=None,year=None,track=None,tracks=None,desc=None,grp=None,website_url=None,catg=None,egid=None,cprt=None):
     if types == 'mp3':
         m=MP3(song_name+'.'+types,ID3=ID3)
+        if 'png' in pic:
+        	mime='image/png'
+        else:
+        	mime='image/jpeg'
         picure=requests.get(pic).content
         m['TIT2']=TIT2(encoding=3,text=song_name)
         m['TPE1'] = TPE1(encoding=3, text=artist)
         m['TPE2'] =TPE2(encoding=3,text=artist)
         m['TALB'] =TALB(encoding=3,text=album)
-        m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
+        m['APIC'] =APIC(encoding=3,mime=mime,type=3,desc=song_name,data=picure)
         m['TRCK']=TRCK(encoding=3,text=track)
         m['TYER']=TYER(encoding=3,text=year)
         m['COMM']=COMM(encoding=3,desc=desc,text=desc)
@@ -41,7 +45,10 @@ def tags(song_name, artist, album, types, pic=None,year=None,track=None,tracks=N
         m['cprt']=cprt
         m['\xa9grp']=grp
         imagedata = requests.get(pic).content
-        m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
+        if 'png' in pic:
+        	m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_PNG)]
+        else:
+        	m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
         m.save()
 print(show_All())
 keys = input('输入要下载的节目(1.添加电台)：')
@@ -61,7 +68,7 @@ while True:
 		mid=i['id']
 		mtype=i['type']
 		try:
-			pic_url=i['attributes']['artwork']['url'][:-14]+'900x0w'
+			pic_url=i['attributes']['artwork']['url'][:-14]+'/900x0w'
 			artistname=i['attributes']['artistName']
 			name=i['attributes']['name']
 			date=i['attributes']['releaseDateTime']
@@ -93,13 +100,17 @@ while True:
 	if index=='q':
 		exit()
 	ts=new_list[int(index)-1]
-	print(ts['pic_url'])
+	if 'png' in ts['pic_url']:
+		picUrl=ts['pic_url']+'.png'
+	else:
+		picUrl=ts['pic_url']+'.jpeg'
+	print(picUrl)
 	if ts['assetUrl']!=None:
 		if 'm4a' in ts['assetUrl']:
 			types='m4a'
 		else:
 			types='mp3'
 		downloads(ts['assetUrl'],ts['name'],types)
-		tags(ts['name'],ts['artistname'],keys,types,pic=ts['pic_url'],year=ts['date'],track=index,tracks=len(new_list),desc=ts['desc'],grp=ts['genre'],website_url=ts['website_url'],catg=ts['type'],egid=ts['guid'],cprt=ts['copyright'])
+		tags(ts['name'],ts['artistname'],keys,types,pic=picUrl,year=ts['date'],track=index,tracks=len(new_list),desc=ts['desc'],grp=ts['genre'],website_url=ts['website_url'],catg=ts['type'],egid=ts['guid'],cprt=ts['copyright'])
 	else:
 		pass
