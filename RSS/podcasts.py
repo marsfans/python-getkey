@@ -57,7 +57,11 @@ if keys=='1':
     exit()
 else:
     pass
-url=rss_data(keys)
+try:
+	url=rss_data(keys)
+except UnboundLocalError:
+	print('没有找到，请添加！')
+	exit()
 infos={'data':[]}
 while True:
 	js=requests.get(url,headers=headers).json()
