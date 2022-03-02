@@ -104,7 +104,6 @@ while True:
 		picUrl=ts['pic_url']+'.png'
 	else:
 		picUrl=ts['pic_url']+'.jpeg'
-	print(picUrl)
 	if ts['assetUrl']!=None:
 		if 'm4a' in ts['assetUrl']:
 			types='m4a'
