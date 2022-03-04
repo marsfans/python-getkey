@@ -222,7 +222,6 @@ def album(url):
 				t=time.strftime('%M:%S',time.gmtime(float(times)))
 				lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 		print(rid)
-		print(data)
 		print(singer_name+'\t'+song_name+'\t'+album)
 		#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
 		downloads(tys,rid,song_name,singer_name,album,pic,lrc,date,desc,data+1,tracks)
@@ -230,7 +229,7 @@ def album(url):
 keys=input('选择类型(1.单曲2.专辑3.歌单)：')
 key=input('请输入歌名：')
 music_list={'1':'Music','2':'Album','3':'PlayList'}
-url=f'http://www.kuwo.cn/api/www/search/search{music_list[keys]}BykeyWord?key={key}''&pn=1&rn=30&httpsStatus=1'
+url=f'http://www.kuwo.cn/api/www/search/search{music_list[keys]}BykeyWord?key={key}&pn=1&rn=30&httpsStatus=1'
 if keys=='1':
 	songs(url)
 elif keys=='2':
