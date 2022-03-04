@@ -1,11 +1,11 @@
 import requests
 import json
-import time
+import time,datetime
 from mutagen.mp4 import MP4, MP4Cover
 from prettytable import PrettyTable
 import wget
 import os
-from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK
+from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
 
 headers = {
     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
@@ -15,7 +15,6 @@ headers = {
 def download(id1, name):
     url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
     url2 = requests.get(url1, headers=headers)
-    print(name)
     wget.download(url2.url, name + '.mp3')
 
 
@@ -24,7 +23,7 @@ def vdieo_download(url, name, formats):
     wget.download(url, name + '.' + formats)
 
 
-def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track=None, commot=None):
+def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track=None, commot=None,company=None):
     if format == 'mp3':
         tags = ID3()
         tags.add(TIT2(encoding=3, text=title))
@@ -48,9 +47,12 @@ def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track
         else:
             pass
         if track != None:
-            tags.add(TRCK(encoding=3, text=track))
+            tags.add(TRCK(encoding=3, text=str(track)))
         else:
             pass
+        if company!=None:
+            tags.add(WCOP(encoding=3,text=company))
+
         tags.save(artist+'-'+title + '.' + format)
     elif format == 'mp4':
         m = MP4(artist + '-' + title + '.' + format)
@@ -76,41 +78,60 @@ def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track
             pass
         m.save()
 
+def album_info(rid,mid):
+    info_url=f'https://autumnfish.cn/album?id={mid}'
+    album_json=requests.get(info_url,headers=headers).json()
+    desc=album_json['album']['description']
+    pic=album_json['album']['picUrl']+'?param=1000y1000'
+    publishTime=album_json['album']['publishTime']
+    date=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime(int(str(publishTime)[:10])))
+    company=album_json['album']['company']
+    songs=album_json['songs']
+    for i in range(len(songs)):
+        if rid==songs[i]['id']:
+            break
+    i=i+1
+    return desc,pic,date,company,i
+
 
 def song(search_url):
-    info_url='https://autumnfish.cn/album?id='
+    info_url='https://autumnfish.cn/song/detail?ids='
     res = requests.get(search_url, headers=headers).json()
     songs_list = res['result']['songs']
     # print(songs_list)
     tables = PrettyTable(['序号', '曲名', '歌手', '专辑名', 'id'])
     i = 0
-    artistlist = []
-    namelist = []
-    idlist = []
-    album_ids=[]
+    songs_json={'data':[]}
     for single in songs_list:
         single_name = single['name']
         single_artist = single['artists'][0]['name']
         single_albumname = single['album']['name']
         single_id = single['id']
         album_id=single['album']['id']
-        album_ids.append(album_id)
-        artistlist.append(single_artist)
-        namelist.append(single_name)
-        idlist.append(single_id)
+        songs_json['data'].append({'id':single_id,'songname':single_name,'artist':single_artist,'albumname':single_albumname,'albumid':album_id})
         i = i + 1
         tables.add_row([str(i), single_name, single_artist, single_albumname, single_id])
     print(tables)
+    
     ind = input('选择下载第几个(q为退出)：')
+    music_id=songs_json['data'][int(ind)-1]['id']
+    req=requests.get(info_url+str(music_id),headers=headers).json()['privileges'][0]
+    fee=req['fee']
+    lrc=requests.get('https://autumnfish.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
+    if fee==1 or fee==4:
+        print('这是一首会员或付费的歌曲')
+        exit()
     if ind == 'q':
         print('')
     else:
-        download(idlist[int(ind) - 1], artistlist[int(ind) - 1] + '-' + namelist[int(ind) - 1])
-        pic_url=requests.get(info_url+str(album_ids[int(ind)-1]),headers=headers).json()['songs'][0]['al']['picUrl']+'?param=1000y1000'
-        tags(songs_list[int(ind)-1]['name'],songs_list[int(ind)-1]['artists'][0]['name'],'mp3',ablum=songs_list[int(ind)-1]['album']['name'],pic=pic_url)
+        song=songs_json['data'][int(ind)-1]
+        info=album_info(song['id'],song['albumid'])
+        download(song['id'], song['artist'] + '-' + song['songname'])
+        tags(song['songname'],song['artist'],'mp3',ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3])
 
 
 def albums(search_url):
+
     print('')
 
 
@@ -247,6 +268,5 @@ def main():
         print('')
     else:
         print('输入为空！')
-
 
 main()
