@@ -9,7 +9,7 @@ from mutagen.mp3 import MP3
 from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.flac import FLAC, Picture
-import eyed3
+import html
 from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT,TRCK,TYER,COMM
 
 def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,track=None,tracks=None):
@@ -147,9 +147,9 @@ def songs(url):
 	data_list=json_data['data']['list']
 	# print(data_list)
 	for data in data_list:
-		song_name=data['name'].replace('&nbsp;',' ').replace("&apos;","'")
-		singer_name=data['artist'].replace('&nbsp;',' ').replace("&apos;","'")
-		album=data['album'].replace('&nbsp;',' ').replace("&apos;","'")
+		song_name=html.unescape(data['name'])
+		singer_name=html.unescape(data['artist'])
+		album=html.unescape(data['album'])
 		albumid=data['albumid']
 		rid=data['rid']
 		pic=data['pic'].replace('120','1000')
@@ -170,10 +170,10 @@ def songs(url):
 				t=time.strftime('%M:%S',time.gmtime(float(times)))
 				lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 		print(rid)
-		if albumid!=None:
+		if albumid!='0':
 			info=album_info(rid,albumid)
 		else:
-			info=(None,None,None)
+			info=(None,None,None,None)
 		#print(lrc)
 		print(singer_name+'\t'+song_name+'\t'+album)
 		#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
