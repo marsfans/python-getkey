@@ -8,14 +8,14 @@ import os
 from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
 
 headers = {
-    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
 }
-
-
 def download(id1, name):
-    url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
-    url2 = requests.get(url1, headers=headers)
-    wget.download(url2.url, name + '.mp3')
+    # url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
+    # url2 = requests.get(url1, headers=headers1)
+    url=f'https://autumnfish.cn/song/url?id={id1}&br=128000'
+    url2=requests.get(url,headers=headers).json()['data'][0]['url']
+    wget.download(url2, name + '.mp3')
 
 
 def vdieo_download(url, name, formats):
@@ -24,6 +24,10 @@ def vdieo_download(url, name, formats):
 
 
 def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track=None, commot=None,company=None):
+    if os.path.isdir(ablum)==True:
+        all_name=ablum+'/'+artist+'-'+title + '.' + format
+    else:
+        all_name=artist+'-'+title + '.' + format
     if format == 'mp3':
         tags = ID3()
         tags.add(TIT2(encoding=3, text=title))
@@ -53,9 +57,9 @@ def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track
         if company!=None:
             tags.add(WCOP(encoding=3,text=company))
 
-        tags.save(artist+'-'+title + '.' + format)
+        tags.save(all_name)
     elif format == 'mp4':
-        m = MP4(artist + '-' + title + '.' + format)
+        m = MP4(all_name)
         m['aART'] = artist
         m['\xa9ART'] = artist
         m['\xa9nam'] = title
@@ -112,27 +116,67 @@ def song(search_url):
         i = i + 1
         tables.add_row([str(i), single_name, single_artist, single_albumname, single_id])
     print(tables)
-    
-    ind = input('选择下载第几个(q为退出)：')
-    music_id=songs_json['data'][int(ind)-1]['id']
-    req=requests.get(info_url+str(music_id),headers=headers).json()['privileges'][0]
-    fee=req['fee']
-    lrc=requests.get('https://autumnfish.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
-    if fee==1 or fee==4:
-        print('这是一首会员或付费的歌曲')
-        exit()
-    if ind == 'q':
-        print('')
-    else:
-        song=songs_json['data'][int(ind)-1]
-        info=album_info(song['id'],song['albumid'])
-        download(song['id'], song['artist'] + '-' + song['songname'])
-        tags(song['songname'],song['artist'],'mp3',ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3])
+    while True:
+        ind = input('选择下载第几个(q为退出)：')
+        if ind == 'q':
+            exit()
+        else:
+            music_id=songs_json['data'][int(ind)-1]['id']
+            req=requests.get(info_url+str(music_id),headers=headers).json()['privileges'][0]
+            fee=req['fee']
+            lrc=requests.get('https://autumnfish.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
+            if fee==1 or fee==4:
+                print('这是一首会员或付费的歌曲')
+                exit()
+            song=songs_json['data'][int(ind)-1]
+            info=album_info(song['id'],song['albumid'])
+            download(song['id'], song['artist'] + '-' + song['songname'])
+            tags(song['songname'],song['artist'],'mp3',ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3])
+            print('\n')
 
 
 def albums(search_url):
-
-    print('')
+    info=requests.get(search_url,headers=headers).json()['result']['albums']
+    table=PrettyTable(['序号','歌手','专辑名'])
+    mids=[]
+    for x in range(len(info)):
+        artist=info[x]['artist']['name']
+        name=info[x]['name']
+        mid=info[x]['id']
+        mids.append(mid)
+        table.add_row([x+1,artist,name])
+    print(table)
+    ind=input('选择下载哪张专辑:')
+    info_url=f'https://autumnfish.cn/album?id={mids[int(ind)-1]}'
+    album_json=requests.get(info_url,headers=headers).json()
+    desc=album_json['album']['description']
+    al=desc=album_json['album']['name']
+    ar=desc=album_json['album']['artist']['name']
+    pic=album_json['album']['picUrl']+'?param=1000y1000'
+    publishTime=album_json['album']['publishTime']
+    date=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime(int(str(publishTime)[:10])))
+    company=album_json['album']['company']
+    songs=album_json['songs']
+    try:
+        os.mkdir(al)
+    except FileExistsError:
+        pass
+    i=1
+    for x in songs:
+        song_name=x['name']
+        sid=x['id']
+        # track=x['no']
+        fee=x['fee']
+        lrc=requests.get('https://autumnfish.cn/lyric?id='+str(sid),headers=headers).json()['lrc']['lyric']
+        print(song_name+'\t'+ar+'\t'+al)
+        if fee==4:
+            pass
+            print('这是付费歌曲')
+        else:
+            download(sid,al+'/'+ar+'-'+song_name)
+            print('\n')
+            tags(song_name,ar,'mp3',ablum=al,pic=pic,lrc=lrc,year=date,track=i,company=company)
+        i=i+1
 
 
 def playlist(search_url):
