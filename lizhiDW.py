@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import datetime
 import os
 from lizhi_data import geturl,show_All,add_show
+import redis
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36' }
@@ -40,6 +41,8 @@ def lizhiDW():
     else:
         nub=int(numbers/10)+1
     print(new_title)
+    red=redis.Redis(host='106.15.42.89',port=6379,password='134679',db=0,decode_responses=True)
+    title_list=[]
     for s in range(1,nub+1):
         sm='https://www.lizhi.fm/user/'+link_ids+'/p/'+str(s)+'.html'
         res1=requests.get(url=sm,headers=headers).text
@@ -56,22 +59,23 @@ def lizhiDW():
             nyr=pd[j].text[0:10]
             play_title=indexs[j].text + "." + i.text + "-" + pd[j].text[0:4] + "年" + pd[j].text[5:7] + "月" + pd[j].text[8:10] + "日"
             play_url="https://cdn5.lizhi.fm/audio/" + nyr.replace('-','/') + "/" +jishu[j].attrs['data-id'] + "_hd.mp3"
-            with open(new_title+'.txt','a+',encoding='utf-8') as f:
-                    f.write(play_title+'\n'+play_url+'\n')
-            '''for i in range(5):
-                play_url="https://cdn5.lizhi.fm/audio/" + nyr.replace('-','/') + "/" +jishu[j].attrs['data-id'] + "_hd.mp3"
-                res=requests.get(play_url)
-                if res.status_code==200:
-                    print(play_title+"\n"+play_url)
-                    with open(titles.text+'.txt','a+',encoding='utf-8') as f:
-                        f.write(play_title+'\n'+play_url+'\n')
-                    break
-                else:
-                    a=datetime.datetime.strptime(nyr,"%Y-%m-%d").date()
-                    nyr=(a+datetime.timedelta(days=-1)).strftime("%Y-%m-%d")'''
+            title_list.append((i.text,pd[j].text[0:10],play_url))
+            # with open(new_title+'.txt','a+',encoding='utf-8') as f:
+            #         f.write(play_title+'\n'+play_url+'\n')
+            # for i in range(5):
+            #     play_url="https://cdn5.lizhi.fm/audio/" + nyr.replace('-','/') + "/" +jishu[j].attrs['data-id'] + "_hd.mp3"
+            #     res=requests.get(play_url)
+            #     if res.status_code==200:
+            #         print(play_title+"\n"+play_url)
+            #         with open(titles.text+'.txt','a+',encoding='utf-8') as f:
+            #             f.write(play_title+'\n'+play_url+'\n')
+            #         break
+            #     else:
+            #         a=datetime.datetime.strptime(nyr,"%Y-%m-%d").date()
+            #         nyr=(a+datetime.timedelta(days=-1)).strftime("%Y-%m-%d")
             j = j + 1
-            
-    f.close()
+    red.set(new_title,str(title_list))
+    # f.close()
         
         #print(int(int(numbers[0])/10))
     ''' sel = input("请输入要下载第几个:")
