@@ -11,7 +11,7 @@ from prettytable import PrettyTable
 from bs4 import BeautifulSoup
 from downloads import downloads
 
-def tags(title, album, pic=None, time=None, imagetype=None,au_type=None):
+def tags(title, artist, album, pic=None, time=None, imagetype=None,au_type=None):
     imty_json={'png':'image/png','jpg':'image/jpeg'}
     im_ty=imty_json[imagetype]
     if au_type=='mp3' or au_type=='aac':
@@ -20,6 +20,8 @@ def tags(title, album, pic=None, time=None, imagetype=None,au_type=None):
         tags.add(TIT2(encoding=3, text=title))
         # m['TPE1'] = TPE1(encoding=3, text=artist)
         # m['TPE2'] = TPE2(encoding=3, text=artist)
+        tags.add(TPE1(encoding=3,text=artist))
+        tags.add(TPE2(encoding=3,text=artist))
         tags.add(TALB(encoding=3, text=album))
         tags.add(APIC(encoding=3, mime=im_ty, type=3, desc=title, data=picure))
         tags.add(TYER(encoding=3,text=time))
@@ -27,6 +29,8 @@ def tags(title, album, pic=None, time=None, imagetype=None,au_type=None):
     elif au_type=='m4a':
         m=MP4(title+'.'+au_type)
         m['\xa9nam']=title
+        m['\xa9ART']=artist
+        m['aART']=artist
         m['\xa9alb']=album
         m['\xa9day']=time
         imgagedata=requests.get(pic).content
@@ -70,6 +74,8 @@ index=indexs.text
 bs=BeautifulSoup(index,'lxml')
 #print(index)
 title = re.findall('.*?<title>(.*?)</title>.*?', index)[2:]
+author=bs.find('itunes:author').text.replace('<![CDATA[ ','').replace(' ]]>','')
+print(author)
 #urls = re.findall('.*?<enclosure url="(.*?)".*?', index)
 #lengths=re.findall('.*?length="(.*?)".*?',index)
 enclosure=bs.find_all('enclosure')
@@ -100,7 +106,7 @@ else:
     new_title = title[int(nubmer) - 1].replace('<![CDATA[', '').replace(' ]]>', '').replace('#','')
     if os.path.exists(new_title+'.'+ta)==False:
         downloads(new_url,new_title.replace(':',''),ta)
-        tags(new_title.replace(':',''), album_title, image, ts[int(nubmer) - 1], imagetype,ta)
+        tags(new_title.replace(':',''), author, album_title, image, ts[int(nubmer) - 1], imagetype,ta)
     else:
         pass
     '''new_url = requests.get(url,stream=True)
