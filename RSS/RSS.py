@@ -62,6 +62,9 @@ except UnboundLocalError:
     print('没有找到，请添加！')
     exit()
 indexs = requests.get(url)
+if indexs.status_code==404:
+    print('这个链接现在有问题')
+    exit()
 indexs.encoding='utf-8'
 index=indexs.text
 bs=BeautifulSoup(index,'lxml')
@@ -96,8 +99,8 @@ else:
     ta=dic[ty]
     new_title = title[int(nubmer) - 1].replace('<![CDATA[', '').replace(' ]]>', '').replace('#','')
     if os.path.exists(new_title+'.'+ta)==False:
-        downloads(new_url,new_title,ta)
-        tags(new_title, album_title, image, ts[int(nubmer) - 1], imagetype,ta)
+        downloads(new_url,new_title.replace(':',''),ta)
+        tags(new_title.replace(':',''), album_title, image, ts[int(nubmer) - 1], imagetype,ta)
     else:
         pass
     '''new_url = requests.get(url,stream=True)
