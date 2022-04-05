@@ -3,7 +3,7 @@ import json
 import time,datetime
 from mutagen.mp4 import MP4, MP4Cover
 from prettytable import PrettyTable
-import wget
+from tqdm import tqdm
 import os
 from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
 
@@ -14,18 +14,40 @@ def download(id1, name):
     # url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
     # url2 = requests.get(url1, headers=headers1)
     url=f'https://autumnfish.cn/song/url?id={id1}&br=128000'
-    url2=requests.get(url,headers=headers).json()['data'][0]['url']
-    wget.download(url2, name + '.mp3')
-
+    try:
+        url2=requests.get(url,headers=headers).json()['data'][0]['url']
+        r=requests.get(url2,headers=headers,stream=True)
+        pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.mp3')
+        with open(name+'.mp3','wb') as f:
+            #f.write(url.content)
+            for chunk in r.iter_content(chunk_size=1024):
+                if chunk:
+                    f.write(chunk)
+                    f.flush()
+                    pbar.update(1024)
+        pbar.close()
+        f.close()
+    except requests.exceptions.MissingSchema:
+        pass
 
 def vdieo_download(url, name, formats):
-    print(name)
-    wget.download(url, name + '.' + formats)
+    r=requests.get(url,headers=headers,stream=True)
+    pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
+    with open(name+'.'+formats,'wb') as f:
+        #f.write(url.content)
+        for chunk in r.iter_content(chunk_size=1024):
+            if chunk:
+                f.write(chunk)
+                f.flush()
+                pbar.update(1024)
+    pbar.close()
+    f.close()
 
 
-def tags(title, artist, format, ablum=None, pic=None, lrc=None, year=None, track=None, commot=None,company=None):
-    if os.path.isdir(ablum)==True:
-        all_name=ablum+'/'+artist+'-'+title + '.' + format
+def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=None, commot=None,company=None,album_dir=None):
+    if album_dir!=None:    
+        if os.path.isdir(ablum)==True:
+            all_name=ablum+'/'+artist+'-'+title + '.' + format
     else:
         all_name=artist+'-'+title + '.' + format
     if format == 'mp3':
@@ -167,15 +189,18 @@ def albums(search_url):
         sid=x['id']
         # track=x['no']
         fee=x['fee']
-        lrc=requests.get('https://autumnfish.cn/lyric?id='+str(sid),headers=headers).json()['lrc']['lyric']
+        try:
+            lrc=requests.get('https://autumnfish.cn/lyric?id='+str(sid),headers=headers).json()['lrc']['lyric']
+        except KeyError:
+            lrc=None
         print(song_name+'\t'+ar+'\t'+al)
         if fee==4:
             pass
-            print('这是付费歌曲')
+            print('这是付费歌曲或无版权')
         else:
             download(sid,al+'/'+ar+'-'+song_name)
             print('\n')
-            tags(song_name,ar,'mp3',ablum=al,pic=pic,lrc=lrc,year=date,track=i,company=company)
+            tags(song_name,ar,'mp3',ablum=al,pic=pic,lrc=lrc,year=date,track=i,company=company,album_dir=al)
         i=i+1
 
 
