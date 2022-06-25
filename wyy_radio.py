@@ -5,6 +5,7 @@ from mutagen.mp4 import MP4, MP4Cover
 from prettytable import PrettyTable
 from tqdm import tqdm
 import os
+import execjs
 from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
 
 headers = {
@@ -13,7 +14,7 @@ headers = {
 def download(id1, name):
     # url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
     # url2 = requests.get(url1, headers=headers1)
-    url=f'https://autumnfish.cn/song/url?id={id1}&br=128000'
+    url=f'http://cloud-music.pl-fe.cn/song/url?id={id1}&br=128000'
     try:
         url2=requests.get(url,headers=headers).json()['data'][0]['url']
         r=requests.get(url2,headers=headers,stream=True)
@@ -105,7 +106,7 @@ def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=
         m.save()
 
 def album_info(rid,mid):
-    info_url=f'https://autumnfish.cn/album?id={mid}'
+    info_url=f'http://cloud-music.pl-fe.cn/album?id={mid}'
     album_json=requests.get(info_url,headers=headers).json()
     desc=album_json['album']['description']
     pic=album_json['album']['picUrl']+'?param=1000y1000'
@@ -121,7 +122,7 @@ def album_info(rid,mid):
 
 
 def song(search_url):
-    info_url='https://autumnfish.cn/song/detail?ids='
+    info_url='http://cloud-music.pl-fe.cn/song/detail?ids='
     res = requests.get(search_url, headers=headers).json()
     songs_list = res['result']['songs']
     # print(songs_list)
@@ -146,7 +147,7 @@ def song(search_url):
             music_id=songs_json['data'][int(ind)-1]['id']
             req=requests.get(info_url+str(music_id),headers=headers).json()['privileges'][0]
             fee=req['fee']
-            lrc=requests.get('https://autumnfish.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
+            lrc=requests.get('http://cloud-music.pl-fe.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
             if fee==1 or fee==4:
                 print('这是一首会员或付费的歌曲')
                 exit()
@@ -169,7 +170,7 @@ def albums(search_url):
         table.add_row([x+1,artist,name])
     print(table)
     ind=input('选择下载哪张专辑:')
-    info_url=f'https://autumnfish.cn/album?id={mids[int(ind)-1]}'
+    info_url=f'http://cloud-music.pl-fe.cn/album?id={mids[int(ind)-1]}'
     album_json=requests.get(info_url,headers=headers).json()
     desc=album_json['album']['description']
     al=desc=album_json['album']['name']
@@ -190,7 +191,7 @@ def albums(search_url):
         # track=x['no']
         fee=x['fee']
         try:
-            lrc=requests.get('https://autumnfish.cn/lyric?id='+str(sid),headers=headers).json()['lrc']['lyric']
+            lrc=requests.get('http://cloud-music.pl-fe.cn/lyric?id='+str(sid),headers=headers).json()['lrc']['lyric']
         except KeyError:
             lrc=None
         print(song_name+'\t'+ar+'\t'+al)
@@ -230,7 +231,7 @@ def radio(search_url):
     ids = str(radio_list1[int(ines) - 1])
     '''key=input('请输入链接：')
 	ids=key.replace('https://music.163.com/#/djradio?id=','')'''
-    url = 'https://autumnfish.cn/dj/program?rid=' + ids
+    url = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids
     data = requests.get(url, headers=headers).json()
     nub = data['count']
     radio_title = data['programs'][0]['dj']['brand']
@@ -241,7 +242,7 @@ def radio(search_url):
 	else:
 		index=int(nub/100)+1
 	for i in range(index):'''
-    url1 = 'https://autumnfish.cn/dj/program?rid=' + ids + '&limit=' + str(nub) + '&asc=true'
+    url1 = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids + '&limit=' + str(nub) + '&asc=true'
     # print(url1)
     a = requests.get(url1, headers=headers).json()
     # print(a)
@@ -300,9 +301,24 @@ def mv(search_url):
         mv_comm.append(brief)
     print(tables)
     ind = input('选择下载第几个(q为退出)：')
-    mv_urls = 'https://autumnfish.cn/mv/url?id=' + str(mv_ids[int(ind) - 1]) + '&r=1080'
-    mv_url = requests.get(mv_urls, headers=headers).json()
-    mv_play = mv_url['data']['url']
+    # mv_urls = 'http://cloud-music.pl-fe.cn/mv/url?id=' + str(mv_ids[int(ind) - 1]) + '&r=1080'
+    # mv_url = requests.get(mv_urls, headers=headers).json()
+    # mv_play = mv_url['data']['url']
+    js=open('wyy_js.js','r',encoding='utf-8').read()
+    ctx=execjs.compile(js)
+    result=ctx.call('mv_info',str(mv_ids[int(ind)-1]))
+    data={
+        'params':result['encText'],
+        'encSecKey':result['encSecKey']
+    }
+    mv_headers={
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+        'cookie': '_iuqxldmzr_=32; _ntes_nnid=e69166398794f8c2be62ef4c7886f502,1632882160657; _ntes_nuid=e69166398794f8c2be62ef4c7886f502; NMTID=00O5U4d9punEEMGMEulii9mgB5UGewAAAF8L1x1EA; WEVNSM=1.0.0; WNMCID=sjxtdf.1632882164899.01.0; WM_TID=vQJMD%2FNlM49BAQEERQMq5Vj%2BMvCVvwza; vinfo_n_f_l_n3=0f3ac9213e775518.1.0.1638438181959.0.1638438285874; __csrf=1e171e138996b5f927495b5c102d853e; MUSIC_U=a4bd053dc4b6d23adc225a299b606433200bcd2947bdd3d76cdf3271bda433b1993166e004087dd3d78b6050a17a35e705925a4e6992f61dfe3f0151024f9e31; ntes_kaola_ad=1; JSESSIONID-WYYY=Oo02kAw%5Cm1YZnPU0zQMb6aP6aerswNHolCMjDmBblAscBhG5WCp8jDrzKdXQX%2FH70sx%2FBn2%5C8SKIyzpOYweu5zOec3TqvVy8I%2FPqQRbW87psYmP%5CjnZh2%2FyKR66xTjOR5FVA4Mqd3SaUQ%5CiZrPTQJ%5CCMTPNUgivIDCJBeqiGeCjgHqqo%3A1640998777693; WM_NI=oPbg%2BG7epeyYiLR9660XHtKV6qWNnDRfbwDDueXEKXqBymV6JsEOXtajp3Evg3R2ucvmj6c9vpVz9kaj%2BkrVnMPMYQSow9M7bkMyLCgS8u0olHNhgjTinHqBEU6%2B0pGGRTM%3D; WM_NIKE=9ca17ae2e6ffcda170e2e6eea8ec48a7bcfcb0f2649aeb8ba6d55b838f8a84f425839681b3d039b5bef8a8d22af0fea7c3b92aad90ae88aa4df5bbc086fc53ab949edab53ef4888895ca5ef6af99afed5092baae98c750b7bb98a6ca54b39eb78ed53e8aad8bb0db80a3b6c0d4c87ea5ed9ed3f869b6b3a6d7e233b6b09a9bbc61a3b6e58cf15eae93a0aedc5b91b1b9dad03da2b5839acf49a58df896b365b0988289e66298b7a2a9f44a878bfaccb37c85999eb5d037e2a3; playerid=34659370',
+        'referer': 'https://music.163.com/mv?id='+str(mv_ids[int(ind)-1])
+    }
+    mv_url='https://music.163.com/weapi/song/enhance/play/mv/url?=csrf_token=c03cd4c58e98eec2839f8317c55e43c3'
+    mv_play=requests.post(url=mv_url,data=data,headers=mv_headers).json()['data']['url']
+    print(mv_play)
     if ind == 'q':
         exit()
     else:
@@ -316,7 +332,7 @@ def main():
     keys = input('请输入类型：')
     keyword = input('请输入关键字：')
     # key=types_json[keys]
-    search_url = 'https://autumnfish.cn/search?keywords=' + keyword + '&type=' + keys
+    search_url = 'http://cloud-music.pl-fe.cn/search?keywords=' + keyword + '&type=' + keys
     if keys == '1':
         song(search_url)
     elif keys == '10':
