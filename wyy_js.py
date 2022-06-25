@@ -25,7 +25,7 @@ for song in songs:
     url='https://music.163.com/weapi/song/enhance/player/url/v1?csrf_token=1e171e138996b5f927495b5c102d853e'
     js=open('wyy_js.js','r',encoding='utf-8').read()
     ctx=execjs.compile(js)
-    result=ctx.call('start',song_id)
+    result=ctx.call('song',song_id)
     print(singer_name+'\t'+song_name+'\t'+album_name)
     #print(result['encText']+'\n'+result['encSecKey'])
     data={
@@ -45,9 +45,9 @@ for song in songs:
             break
         elif keys=='2':
             if types=='MP3':
-                print(types)
+                print(play_url)
             else:
-                print(types)
+                print(play_url)
         else:
             continue
     else:
