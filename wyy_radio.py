@@ -197,7 +197,7 @@ def albums(search_url):
         except KeyError:
             lrc=None
         print(song_name+'\t'+ar+'\t'+al)
-        if fee==4:
+        if fee=1 or fee==4:
             pass
             print('这是付费歌曲或无版权')
         else:
