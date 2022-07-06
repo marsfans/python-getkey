@@ -303,6 +303,8 @@ def mv(search_url):
         mv_comm.append(brief)
     print(tables)
     ind = input('选择下载第几个(q为退出)：')
+    if ind=='q':
+        exit()
     mv_urls = 'http://cloud-music.pl-fe.cn/mv/url?id=' + str(mv_ids[int(ind) - 1]) + '&r=1080'
     mv_url = requests.get(mv_urls, headers=headers).json()
     mv_play = mv_url['data']['url']
