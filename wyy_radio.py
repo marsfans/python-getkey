@@ -232,7 +232,7 @@ def radio(search_url):
     ab = anames[int(ines) - 1]
     ids = str(radio_list1[int(ines) - 1])
     '''key=input('请输入链接：')
-    ids=key.replace('https://music.163.com/#/djradio?id=','')'''
+	ids=key.replace('https://music.163.com/#/djradio?id=','')'''
     url = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids
     data = requests.get(url, headers=headers).json()
     nub = data['count']
@@ -240,10 +240,10 @@ def radio(search_url):
     signature = data['programs'][0]['dj']['signature']
     print(radio_title + '\n' + signature)
     '''if nub%100==0:
-        index=int(nub/100)
-    else:
-        index=int(nub/100)+1
-    for i in range(index):'''
+		index=int(nub/100)
+	else:
+		index=int(nub/100)+1
+	for i in range(index):'''
     url1 = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids + '&limit=' + str(nub) + '&asc=true'
     # print(url1)
     a = requests.get(url1, headers=headers).json()
@@ -303,8 +303,6 @@ def mv(search_url):
         mv_comm.append(brief)
     print(tables)
     ind = input('选择下载第几个(q为退出)：')
-    if ind=='q':
-        exit()
     mv_urls = 'http://cloud-music.pl-fe.cn/mv/url?id=' + str(mv_ids[int(ind) - 1]) + '&r=1080'
     mv_url = requests.get(mv_urls, headers=headers).json()
     mv_play = mv_url['data']['url']

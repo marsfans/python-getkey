@@ -308,10 +308,31 @@ def playlist(url):
 		info=album_info(rid,albumid)
 		downloads(tys,rid,name,artist,album,albumpic,lrc,date=releaseDate,desc=info[1],track=track,tracks=info[3],dir1=playlist_name)
 
+def mv(url):
+	mv_info=requests.get(url,headers=headers).json()
+	# print(mv_info)
+	mvlist=mv_info['data']['mvlist']
+	table=PrettyTable(['序号','名称','艺术家'])
+	mvs=[]
+	for x in range(len(mvlist)):
+		name=mv_info['data']['mvlist'][x]['name']
+		artist=mv_info['data']['mvlist'][x]['artist']
+		mid=mv_info['data']['mvlist'][x]['id']
+		mvs.append(mid)
+		x=x+1
+		table.add_row([x,name,artist])
+	print(table)
+	ind=input('你要下载哪一个：')
+	mvurl=f'https://m.kuwo.cn/newh5app/api/mobile/v1/video/info/{mvs[int(ind)-1]}?source=7'
+	mv_data=requests.get(mvurl,headers=headers1).json()
+	play_url=mv_data['data']['url']
+	mvname=mv_data['data']['name']
+	down(play_url,mvname+'.mp4')
+
 		
-keys=input('选择类型(1.单曲2.专辑3.歌单)：')
+keys=input('选择类型(1.单曲;2.专辑;3.歌单;4.mv)：')
 key=input('请输入歌名：')
-music_list={'1':'Music','2':'Album','3':'PlayList'}
+music_list={'1':'Music','2':'Album','3':'PlayList','4':'Mv'}
 url=f'http://www.kuwo.cn/api/www/search/search{music_list[keys]}BykeyWord?key={key}&pn=1&rn=30&httpsStatus=1'
 if keys=='1':
 	songs(url)
@@ -319,3 +340,5 @@ elif keys=='2':
 	album(url)	
 elif keys=='3':
 	playlist(url)
+elif keys=='4':
+	mv(url)
