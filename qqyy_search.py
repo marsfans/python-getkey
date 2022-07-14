@@ -7,6 +7,7 @@ from mutagen.mp3 import MP3
 from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
 from mutagen.easyid3 import EasyID3
 from downloads import downloads
+from qqmusic_api import QQ_Music
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', 
@@ -118,8 +119,11 @@ def mv(url,params):
     ind=input('选择要下载那一个(q为退出):')
     if ind=='q':
         exit()
-    mv_url='http://106.15.42.89:3200/mvUrl/'+vid_infos[int(ind)-1][0]
-    play_url=requests.get(mv_url,headers=headers).json()['response']['getMvUrl']['data'][vid_infos[int(ind)-1][0]]['mp4'][4]['freeflow_url'][0]
+    api=QQ_Music()
+    data=api.get_mv_url(vid_infos[int(ind)-1][0])
+    # mv_url='http://106.15.42.89:3200/getMvPlay?vid='+vid_infos[int(ind)-1][0]
+    # play_url=requests.get(mv_url,headers=headers).json()['response']['getMVUrl']['data'][vid_infos[int(ind)-1][0]]['mp4'][4]['freeflow_url'][0]
+    play_url=data['mvUrl']['data'][vid_infos[int(ind)-1][0]]['mp4'][4]['freeflow_url'][0]
     downloads(play_url,vid_infos[int(ind)-1][2],'mp4')
     tags(vid_infos[int(ind)-1][2],formats='mp4')
 
