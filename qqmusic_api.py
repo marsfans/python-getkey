@@ -89,17 +89,17 @@ class QQ_Music:
 			return 'Error'
 		return resp
 
-	def search_music(self, name, limit=20):  # 搜索歌曲,name歌曲名,limit返回数量
+	def search_music(self, name, types, limit=20):  # 搜索歌曲,name歌曲名,limit返回数量,(t: 0：单曲，2：歌单，3:用户 ,7：歌词，8：专辑，9：歌手，12：mv)
 		return requests.get(url='https://c.y.qq.com/soso/fcgi-bin/client_search_cp', params={
 			'w': name,
-			't': 0,
+			't': types,
 			'n': limit,
 			'page': 1,
 			'cr': 1,
 			'new_json': 1,
 			'format': 'json',
 			'platform': 'yqq.json'
-		}, timeout=1, headers=self._headers).json()['data']['song']['list']
+		}, timeout=1, headers=self._headers).json()#['data']['song']['list']
 
 	def get_playlist_info(self, playlist_id):  # 通过歌单ID获取歌单信息,songList返回的内容和搜索返回的差不多
 		return json.loads(str(re.findall('window.__INITIAL_DATA__ =(.*?)</script>',
@@ -180,6 +180,6 @@ class QQ_Music:
 		return self._headers
 
 # QQM = QQ_Music()
-# vid = 'r00127x0yzd'
-# data = QQM.get_mv_url(vid)
+# vid = '你的名字'
+# data = QQM.search_music(vid,12)
 # print(data)

@@ -9,6 +9,7 @@ from mutagen.easyid3 import EasyID3
 from downloads import downloads
 from qqmusic_api import QQ_Music
 
+api=QQ_Music()
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', 
     'referer': 'https://y.qq.com/',
@@ -61,8 +62,9 @@ def album_info(mid,aid):
     return desc,date,x+1
 
 
-def songs(url,params):
-    response = requests.get(url, params=params,headers=headers).json()
+def songs(keyword):
+    # response = requests.get(url, params=params,headers=headers).json()
+    response=api.search_music(keyword,0)
     song_list=response['data']['song']['list']
     #print(song_list)
     for lists in song_list:
@@ -101,17 +103,17 @@ def songs(url,params):
             else:
                 continue
 
-def mv(url,params):
-    response = requests.get(url, params=params,headers=headers).json()
-    song_list=response['data']['song']['list']
+def mv(keyword):
+    # response = requests.get(url, params=params,headers=headers).json()
+    response=api.search_music(keyword,12)
+    song_list=response['data']['mv']['list']
     tables=PrettyTable(['序号','艺术家','歌曲','vid'])
     i=1
     vid_infos=[]
     for lists in song_list:
-        song_name=lists['songname']
-        artist=lists['singer'][0]['name']
-        album_name=lists['albumname']
-        vid=lists['vid']
+        song_name=lists['mv_name']
+        artist=lists['singer_name']
+        vid=lists['v_id']
         tables.add_row([i,artist,song_name,vid])
         vid_infos.append([vid,artist,song_name])
         i=i+1
@@ -119,7 +121,7 @@ def mv(url,params):
     ind=input('选择要下载那一个(q为退出):')
     if ind=='q':
         exit()
-    api=QQ_Music()
+    
     data=api.get_mv_url(vid_infos[int(ind)-1][0])
     # mv_url='http://106.15.42.89:3200/getMvPlay?vid='+vid_infos[int(ind)-1][0]
     # play_url=requests.get(mv_url,headers=headers).json()['response']['getMVUrl']['data'][vid_infos[int(ind)-1][0]]['mp4'][4]['freeflow_url'][0]
@@ -127,37 +129,37 @@ def mv(url,params):
     downloads(play_url,vid_infos[int(ind)-1][2],'mp4')
     tags(vid_infos[int(ind)-1][2],formats='mp4')
 
-keys=input('1.歌曲,2.MV:')
+keys=input('0.歌曲,12.MV:')
 keyword=input('请输入歌曲：')
-headers1 = {
-    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
-    'Referer':'https://y.qq.com/portal/player.html',
-}
-url = 'https://c.y.qq.com/soso/fcgi-bin/client_search_cp'
-params = {
-    'g_tk': '938407465',
-    'uin': '0',
-    'format': 'json',
-    'inCharset': 'utf-8',
-    'outCharset': 'utf-8',
-    'notice': '0',
-    'platform': 'h5',
-    'needNewCode': '1',
-    'w': {keyword},
-    'zhidaqu': '1',
-    'catZhida': '1',
-    't': '0',
-    'flag': '1',
-    'ie': 'utf-8',
-    'sem': '1',
-    'aggr': '0',
-    'perpage': '20',
-    'n': '10',
-    'p': '1',
-    'remoteplace': 'txt.mqq.all',
-    '_': '1459991037831',
-}
-if keys=='1':
-    songs(url,params)
-elif keys=='2':
-    mv(url,params)
+# headers1 = {
+#     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+#     'Referer':'https://y.qq.com/portal/player.html',
+# }
+# url = 'https://c.y.qq.com/soso/fcgi-bin/client_search_cp'
+# params = {
+#     'g_tk': '938407465',
+#     'uin': '0',
+#     'format': 'json',
+#     'inCharset': 'utf-8',
+#     'outCharset': 'utf-8',
+#     'notice': '0',
+#     'platform': 'h5',
+#     'needNewCode': '1',
+#     'w': {keyword},
+#     'zhidaqu': '1',
+#     'catZhida': '1',
+#     't': '12',
+#     'flag': '1',
+#     'ie': 'utf-8',
+#     'sem': '1',
+#     'aggr': '0',
+#     'perpage': '20',
+#     'n': '10',
+#     'p': '1',
+#     'remoteplace': 'txt.mqq.all',
+#     '_': '1459991037831',
+# }
+if keys=='0':
+    songs(keyword)
+elif keys=='12':
+    mv(keyword)
