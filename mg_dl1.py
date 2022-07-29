@@ -154,6 +154,14 @@ def song_info(mid,quality):
 		#print(ios_play+'\n'+android_play)
 		urls.append(ios_play1)
 		urls.append(android_play1)
+	if 'z3dCode' in data:
+	    dic2=data['z3dCode']
+	    ios_url2 = dic2['iosUrl']
+	    ios_play2 = ios_url2.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+	    android_url2 = dic2['androidUrl']
+	    android_play2 = android_url2.replace( 'ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+	    urls.append(android_play2)
+	    urls.append(ios_play2)
 	else:
 		pass
 	# print(urls)
@@ -162,8 +170,9 @@ def song_info(mid,quality):
 	        pass
 	    else:
 	        downloads(urls[int(quality)-1] , singer_name+'-'+song_name , 'mp3')
+	        print("")
 	    tags(song_name,singer_name,album_name,'mp3',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-	elif quality=='4' or quality=='6':
+	elif quality=='4' or quality=='6' or quality=='9':
 	    if os.path.exists(singer_name + '-' + song_name + '.m4a') == True:
 	        pass
 	    else:
@@ -175,6 +184,12 @@ def song_info(mid,quality):
 	    else:
 	        downloads(urls[int(quality)-1], singer_name + '-' + song_name , 'flac')
 	    tags(song_name,singer_name,album_name,'flac',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
+	elif ty=='8':
+	    if os.path.exists(singer_name + '-' + name + '.wav') == True:
+	        pass
+	    else:
+	        wget.download(urls[int(ty)-1], singer_name + '-' + name + '.wav')
+	    tags(name,singer_name,album_name,'wav',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
 	else:
 		pass
 
@@ -216,18 +231,19 @@ def album(data):
 	sid=input('选择下载那个(q为退出):')
 	if sid=='q':
 		exit()
-	quality=input('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,6.(m4a)ZQ,7.(FLAC)ZQ:')
-	url=f'https://m.music.migu.cn/migu/remoting/cms_album_song_list_tag?albumId={album_id[int(sid)-1]}&pageSize=100'
-	all_songs=requests.get(url,headers=headers).json()['result']['results']
+	quality=input('1.LQ,2.PQ,3.HQ,4/5.(m4a/FLAC)SQ,6/7.(m4a/FLAC)ZQ,8/9(wav/m4a)Z3D,quit(退出):')
+	url=f'https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/queryAlbumSong?albumId={album_id[int(sid)-1]}&pageNo=1'
+	all_songs=requests.get(url,headers=headers).json()['songList']
+	# print(res)
 	print(f'此张专辑共{len(all_songs)}首')
 	for x in all_songs:
 		aid=x['copyrightId']
 		song_info(aid,quality)
 
 def main():
-	search_url='https://m.music.migu.cn/migu/remoting/scr_search_tag'
 	keys=input('请输入关键字：')
 	types=input('请输入类型(1.歌手;2.歌曲;4.专辑):')
+	search_url='https://m.music.migu.cn/migu/remoting/scr_search_tag'
 	params={
 		'keyword':keys,
 		'pgc':'1',
