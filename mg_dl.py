@@ -11,7 +11,13 @@ from bs4 import BeautifulSoup
 
 
 headers = {
-    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36'}
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36'}
+
+headers1={
+    'referer': 'https://music.migu.cn/v3/music/player/audio?from=migu',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36'
+}
+
 def album_info(mid,ablum_id):
     urls=f'https://music.migu.cn/v3/music/album/{ablum_id}?from=migu'
     res=requests.get(urls,headers=headers).text
@@ -30,13 +36,7 @@ def album_info(mid,ablum_id):
             pass
     i=i+1
     return date,i,len(new_mids),desc
-key=input('请输入歌名:')
-url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
-text=requests.get(url,headers=headers)
-dics=json.loads(text.text)
-#print(dics)
-a=1
-lists=dics['songResultData']['result']
+
 def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=None,tracks=None,desc=None):
     if types == 'mp3':
         # m = eyed3.load(artist + '-' + song_name + '.mp3')
@@ -68,7 +68,7 @@ def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=Non
             m['COMM']=COMM(encoding=3,desc=desc,text=desc)
         else:
             pass
-        m.save(artist + '-' + song_name + '.' + types)
+        m.save()
     elif types == 'flac':
         m = FLAC(artist + '-' + song_name + '.' + types)
         m['artist'] = artist
@@ -106,29 +106,13 @@ def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=Non
         imagedata = requests.get(pic).content
         m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
         m.save()
-for i in range(len(lists)):
-    urls = []
-    name=dics['songResultData']['result'][i]['name']
-    mid=dics['songResultData']['result'][i]['id']
-    singer_name=dics['songResultData']['result'][i]['singers'][0]['name']
-    album_name = dics['songResultData']['result'][i]['albums'][0]['name']
-    album_id=dics['songResultData']['result'][i]['albums'][0]['id']
-    if album_id!='':
-        date=album_info(mid,album_id)
-    else:
-        date=(None,None,None,None)
-    lyric1=dics['songResultData']['result'][i]['lyricUrl']
-    lyric2=dics['songResultData']['result'][i]['trcUrl']
-    lyrics=[lyric1,lyric2]
-    if lyrics[1]=='':
-        lyric_url=lyrics[0]
-    else:
-        lyric_url=lyrics[1]
-    img=dics['songResultData']['result'][i]['imgItems'][0]['img']
-    dic=dics['songResultData']['result'][i]['rateFormats']
-    dic1=dics['songResultData']['result'][i]['newRateFormats']
-    lyric=requests.get(lyric_url,headers=headers).text
-    print(str(a)+'.'+'\t'+singer_name+'\t'+name+'\t'+album_name)
+
+def song_info(copyright):
+    info_url=f'https://c.musicapp.migu.cn/MIGUM2.0/v1.0/content/resourceinfo.do?copyrightId={copyright}&resourceType=2'
+    data=requests.get(info_url,headers=headers1).json()['resource'][0]
+    dic=data['rateFormats']
+    dic1=data['newRateFormats']
+    urls=[]
     for j in range(len(dic)):
         if j==3:
             ios_url = dic[j]['iosUrl']
@@ -153,6 +137,65 @@ for i in range(len(lists)):
         urls.append(android_play1)
     else:
         pass
+    return urls
+
+key=input('请输入歌名:')
+url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
+text=requests.get(url,headers=headers)
+dics=json.loads(text.text)
+#print(dics)
+a=1
+lists=dics['songResultData']['result']
+for i in range(len(lists)):
+    name=dics['songResultData']['result'][i]['name']
+    mid=dics['songResultData']['result'][i]['id']
+    copyrightId=dics['songResultData']['result'][i]['copyrightId']
+    singer_name=dics['songResultData']['result'][i]['singers'][0]['name']
+    album_name = dics['songResultData']['result'][i]['albums'][0]['name']
+    album_id=dics['songResultData']['result'][i]['albums'][0]['id']
+    if album_id!='':
+        date=album_info(mid,album_id)
+    else:
+        date=(None,None,None,None)
+    lyric1=dics['songResultData']['result'][i]['lyricUrl']
+    lyric2=dics['songResultData']['result'][i]['trcUrl']
+    lyrics=[lyric1,lyric2]
+    if lyrics[1]=='':
+        lyric_url=lyrics[0]
+    else:
+        lyric_url=lyrics[1]
+    img=dics['songResultData']['result'][i]['imgItems'][0]['img']
+    
+    lyric=requests.get(lyric_url,headers=headers).text
+    print(str(a)+'.'+'\t'+singer_name+'\t'+name+'\t'+album_name)
+    urls=song_info(copyrightId)
+    # dic=dics['songResultData']['result'][i]['rateFormats']
+    # dic1=dics['songResultData']['result'][i]['newRateFormats']
+    # urls = []
+    # for j in range(len(dic)):
+    #     if j==3:
+    #         ios_url = dic[j]['iosUrl']
+    #         ios_play = ios_url.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+    #         android_url = dic[j]['androidUrl']
+    #         android_play = android_url.replace( 'ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+    #         #print(ios_play+'\n'+android_play)
+    #         urls.append(ios_play)
+    #         urls.append(android_play)
+    #     else:
+    #         play_url = dic[j]['url']
+    #         new_play = play_url.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+    #         #print(new_play)
+    #         urls.append(new_play)
+    # if len(dic1)==4:
+    #     ios_url1 = dic1[3]['iosUrl']
+    #     ios_play1 = ios_url1.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+    #     android_url1 = dic1[3]['androidUrl']
+    #     android_play1 = android_url1.replace( 'ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
+    #     #print(ios_play+'\n'+android_play)
+    #     urls.append(ios_play1)
+    #     urls.append(android_play1)
+    # else:
+    #     pass
     a=a+1
     # print(dic1)
     # print(urls)
@@ -165,21 +208,18 @@ for i in range(len(lists)):
         else:
             wget.download(urls[int(ty)-1],singer_name+'-'+name+'.mp3')
         tags(name,singer_name,album_name,'mp3',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-        print('下载完成')
     elif ty=='4' or ty=='6':
         if os.path.exists(singer_name + '-' + name + '.m4a') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
         tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-        print('下载完成')
     elif ty=='5' or ty=='7':
         if os.path.exists(singer_name + '-' + name + '.flac') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.flac')
         tags(name,singer_name,album_name,'flac',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-        print('下载完成')
     elif ty=='quit':
         break
     else:
