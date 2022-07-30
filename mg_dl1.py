@@ -112,11 +112,12 @@ def song_info(mid,quality):
 	data=requests.get(info_url,headers=headers1).json()['resource'][0]
 	# print(data)
 	song_name=data['songName']
-	singer_name=data['singer']
+	singer_name=data['singer'].replace('|',',')
 	album_name=data['album']
 	album_id=data['albumId']
+	song_id=data['songId']
 	if album_id!='':
-	    date=album_info(mid,album_id)
+	    date=album_info(song_id,album_id)
 	else:
 	    date=(None,None,None,None)
 	lyric1=data['lrcUrl']
@@ -188,8 +189,8 @@ def song_info(mid,quality):
 	    if os.path.exists(singer_name + '-' + name + '.wav') == True:
 	        pass
 	    else:
-	        wget.download(urls[int(ty)-1], singer_name + '-' + name + '.wav')
-	    tags(name,singer_name,album_name,'wav',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
+	        downloads(urls[int(quality)-1], singer_name + '-' + name , 'wav')
+	    tags(song_name,singer_name,album_name,'wav',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
 	else:
 		pass
 
@@ -217,22 +218,26 @@ def songs(data):
 def album(data):
 	lists=data['albums']
 	table=PrettyTable(['序号','歌手','专辑','日期'])
-	album_id=[]
+	album_ids=[]
 	i=1
 	for x in lists:
 		singer_name=x['singer'][0]['name']
 		album_name=x['title']
 		publishDate=x['publishDate']
 		aid=x['id']
-		album_id.append(aid)
+		album_ids.append(aid)
 		table.add_row([i,singer_name,album_name,publishDate])
 		i=i+1
 	print(table)
-	sid=input('选择下载那个(q为退出):')
+	sid=input('选择下载那个(q为退出);s为自定义id:')
 	if sid=='q':
 		exit()
+	elif sid=='s':
+		album_ids=input('请输入你想要专辑的id:')
+	else:
+		album_ids=album_ids[int(sid)-1]
 	quality=input('1.LQ,2.PQ,3.HQ,4/5.(m4a/FLAC)SQ,6/7.(m4a/FLAC)ZQ,8/9(wav/m4a)Z3D,quit(退出):')
-	url=f'https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/queryAlbumSong?albumId={album_id[int(sid)-1]}&pageNo=1'
+	url=f'https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/queryAlbumSong?albumId={album_ids}&pageNo=1'
 	all_songs=requests.get(url,headers=headers).json()['songList']
 	# print(res)
 	print(f'此张专辑共{len(all_songs)}首')
