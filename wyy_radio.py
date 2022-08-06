@@ -7,20 +7,23 @@ from tqdm import tqdm
 import os
 import execjs
 from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
+from mutagen.flac import FLAC,Picture
+from cloudmusic import sessions
 
 headers = {
     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
     'cookie': '_iuqxldmzr_=32; _ntes_nnid=e69166398794f8c2be62ef4c7886f502,1632882160657; _ntes_nuid=e69166398794f8c2be62ef4c7886f502; NMTID=00O5U4d9punEEMGMEulii9mgB5UGewAAAF8L1x1EA; WEVNSM=1.0.0; WNMCID=sjxtdf.1632882164899.01.0; WM_TID=vQJMD%2FNlM49BAQEERQMq5Vj%2BMvCVvwza; vinfo_n_f_l_n3=0f3ac9213e775518.1.0.1638438181959.0.1638438285874; __csrf=1e171e138996b5f927495b5c102d853e; MUSIC_U=a4bd053dc4b6d23adc225a299b606433200bcd2947bdd3d76cdf3271bda433b1993166e004087dd3d78b6050a17a35e705925a4e6992f61dfe3f0151024f9e31; ntes_kaola_ad=1; JSESSIONID-WYYY=Oo02kAw%5Cm1YZnPU0zQMb6aP6aerswNHolCMjDmBblAscBhG5WCp8jDrzKdXQX%2FH70sx%2FBn2%5C8SKIyzpOYweu5zOec3TqvVy8I%2FPqQRbW87psYmP%5CjnZh2%2FyKR66xTjOR5FVA4Mqd3SaUQ%5CiZrPTQJ%5CCMTPNUgivIDCJBeqiGeCjgHqqo%3A1640998777693; WM_NI=oPbg%2BG7epeyYiLR9660XHtKV6qWNnDRfbwDDueXEKXqBymV6JsEOXtajp3Evg3R2ucvmj6c9vpVz9kaj%2BkrVnMPMYQSow9M7bkMyLCgS8u0olHNhgjTinHqBEU6%2B0pGGRTM%3D; WM_NIKE=9ca17ae2e6ffcda170e2e6eea8ec48a7bcfcb0f2649aeb8ba6d55b838f8a84f425839681b3d039b5bef8a8d22af0fea7c3b92aad90ae88aa4df5bbc086fc53ab949edab53ef4888895ca5ef6af99afed5092baae98c750b7bb98a6ca54b39eb78ed53e8aad8bb0db80a3b6c0d4c87ea5ed9ed3f869b6b3a6d7e233b6b09a9bbc61a3b6e58cf15eae93a0aedc5b91b1b9dad03da2b5839acf49a58df896b365b0988289e66298b7a2a9f44a878bfaccb37c85999eb5d037e2a3; playerid=34659370'
 }
-def download(id1, name):
+def download(id1, name,br="standard",formats="mp3"):
     # url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
     # url2 = requests.get(url1, headers=headers)
-    url=f'http://cloud-music.pl-fe.cn/song/url?id={id1}&br=128000'
+    # url=f'http://cloud-music.pl-fe.cn/song/url?id={id1}&br={br}'
     try:
-        url2=requests.get(url,headers=headers).json()['data'][0]['url']
+        api = sessions.api.Api()
+        url2 = api.get_song_url(dict(ID=[id1], level=br))['data'][0]['url']
         r=requests.get(url2,headers=headers,stream=True)
-        pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.mp3')
-        with open(name+'.mp3','wb') as f:
+        pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
+        with open(name+'.'+formats,'wb') as f:
             #f.write(url.content)
             for chunk in r.iter_content(chunk_size=1024):
                 if chunk:
@@ -46,7 +49,7 @@ def vdieo_download(url, name, formats):
     f.close()
 
 
-def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=None, commot=None,company=None,album_dir=None):
+def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=None, commot=None,company=None,album_dir=None,tracks=None):
     if album_dir!=None:    
         if os.path.isdir(ablum)==True:
             all_name=ablum+'/'+artist+'-'+title + '.' + format
@@ -80,7 +83,6 @@ def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=
             pass
         if company!=None:
             tags.add(WCOP(encoding=3,text=company))
-
         tags.save(all_name)
     elif format == 'mp4':
         m = MP4(all_name)
@@ -105,6 +107,33 @@ def tags(title, artist, format, ablum=None,pic=None, lrc=None, year=None, track=
         else:
             pass
         m.save()
+    elif format=='flac':
+        m = FLAC(all_name)
+        m['artist'] = artist
+        m['title'] = title
+        m['albumartist'] = artist
+        image = Picture()
+        image.type = 3
+        image.mime = 'image/jpeg'
+        image.desc = title
+        image.data = requests.get(pic).content
+        m.add_picture(image)
+        m['lyrics'] = lrc
+        m['album'] = ablum
+        if year != None or track != None or company != None:
+            m['year'] = year
+            if tracks != None:
+                m['tracknumber'] = str(track)
+                m['tracktotal'] = str(tracks)
+            else:
+                pass
+            if company != None:
+                m['description'] = company
+            else:
+                pass
+        else:
+            pass
+        m.save()
 
 def album_info(rid,mid):
     info_url=f'http://cloud-music.pl-fe.cn/album?id={mid}'
@@ -119,8 +148,7 @@ def album_info(rid,mid):
         if rid==songs[i]['id']:
             break
     i=i+1
-    return desc,pic,date,company,i
-
+    return desc,pic,date,company,i,len(songs)
 
 def song(search_url):
     info_url='http://cloud-music.pl-fe.cn/song/detail?ids='
@@ -149,14 +177,20 @@ def song(search_url):
             req=requests.get(info_url+str(music_id),headers=headers).json()['privileges'][0]
             fee=req['fee']
             lrc=requests.get('http://cloud-music.pl-fe.cn/lyric?id='+str(music_id),headers=headers).json()['lrc']['lyric']
-            print(fee)
+            # print(fee)
             if fee==4:
                 print('这是一首会员或付费的歌曲')
                 exit()
             song=songs_json['data'][int(ind)-1]
             info=album_info(song['id'],song['albumid'])
-            download(song['id'], song['artist'] + '-' + song['songname'])
-            tags(song['songname'],song['artist'],'mp3',ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3])
+            types=input("请输入品质:")
+            quality = {"1": "standard", "2": "higher", "3": "exhigh", "4": "lossless"}
+            if types=='4':
+                formats='flac'
+            else:
+                formats='mp3'
+            download(song['id'], song['artist'] + '-' + song['songname'],br=quality[types],formats=formats)
+            tags(song['songname'],song['artist'],formats,ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3],tracks=info[5])
             print('\n')
 
 
@@ -175,8 +209,8 @@ def albums(search_url):
     info_url=f'http://cloud-music.pl-fe.cn/album?id={mids[int(ind)-1]}'
     album_json=requests.get(info_url,headers=headers).json()
     desc=album_json['album']['description']
-    al=desc=album_json['album']['name']
-    ar=desc=album_json['album']['artist']['name']
+    al=album_json['album']['name']
+    ar=album_json['album']['artist']['name']
     pic=album_json['album']['picUrl']+'?param=1000y1000'
     publishTime=album_json['album']['publishTime']
     date=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime(int(str(publishTime)[:10])))
@@ -187,6 +221,12 @@ def albums(search_url):
     except FileExistsError:
         pass
     i=1
+    types = input("请输入品质:")
+    quality = {"1": "standard", "2": "higher", "3": "exhigh", "4": "lossless"}
+    if types == '4':
+        formats = 'flac'
+    else:
+        formats = 'mp3'
     for x in songs:
         song_name=x['name']
         sid=x['id']
@@ -201,9 +241,9 @@ def albums(search_url):
             pass
             print('这是付费歌曲或无版权')
         else:
-            download(sid,al+'/'+ar+'-'+song_name)
+            download(sid,al+'/'+ar+'-'+song_name,br=quality[types],formats=formats)
             print('\n')
-            tags(song_name,ar,'mp3',ablum=al,pic=pic,lrc=lrc,year=date,track=i,company=company,album_dir=al)
+            tags(song_name,ar,formats,ablum=al,pic=pic,lrc=lrc,year=date,track=i,company=company,album_dir=al,tracks=len(info))
         i=i+1
 
 
@@ -232,7 +272,7 @@ def radio(search_url):
     ab = anames[int(ines) - 1]
     ids = str(radio_list1[int(ines) - 1])
     '''key=input('请输入链接：')
-	ids=key.replace('https://music.163.com/#/djradio?id=','')'''
+    ids=key.replace('https://music.163.com/#/djradio?id=','')'''
     url = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids
     data = requests.get(url, headers=headers).json()
     nub = data['count']
@@ -240,10 +280,10 @@ def radio(search_url):
     signature = data['programs'][0]['dj']['signature']
     print(radio_title + '\n' + signature)
     '''if nub%100==0:
-		index=int(nub/100)
-	else:
-		index=int(nub/100)+1
-	for i in range(index):'''
+        index=int(nub/100)
+    else:
+        index=int(nub/100)+1
+    for i in range(index):'''
     url1 = 'http://cloud-music.pl-fe.cn/dj/program?rid=' + ids + '&limit=' + str(nub) + '&asc=true'
     # print(url1)
     a = requests.get(url1, headers=headers).json()
@@ -303,6 +343,8 @@ def mv(search_url):
         mv_comm.append(brief)
     print(tables)
     ind = input('选择下载第几个(q为退出)：')
+    if ind=='q':
+        exit()
     mv_urls = 'http://cloud-music.pl-fe.cn/mv/url?id=' + str(mv_ids[int(ind) - 1]) + '&r=1080'
     mv_url = requests.get(mv_urls, headers=headers).json()
     mv_play = mv_url['data']['url']
