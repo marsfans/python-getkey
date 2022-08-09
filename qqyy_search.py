@@ -119,7 +119,16 @@ def songs(keyword):
         mid=lists['mid']
         MediaMid=lists['file']['media_mid']
         index=lists['index_album']
-        print(song_name+'\t'+artist+'\t'+album_name+'\t'+mid)
+        if lists['file']['size_hires']!=0:
+            qu='Hi-Res'
+            pass
+        elif lists['file']['size_flac']!=0:
+            qu='SQ'
+            pass
+        elif lists['file']['size_320mp3']!=0:
+            qu='HQ'
+            pass
+        print(song_name+'\t'+artist+'\t'+album_name+'\t'+mid+'\t'+qu)
         # url1='https://u.y.qq.com/cgi-bin/musicu.fcg'
         # params1={
         #     'format': 'json',
