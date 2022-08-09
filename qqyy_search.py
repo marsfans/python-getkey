@@ -5,8 +5,10 @@ from prettytable import PrettyTable
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.mp3 import MP3
 from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
+from mutagen.flac import FLAC,Picture
 from downloads import downloads
 from qqmusic_api import QQ_Music
+import qmd_api
 
 api=QQ_Music()
 headers = {
@@ -47,6 +49,33 @@ def tags(song_name,artist=None,album=None,pic=None,lrc=None,desc=None,date=None,
             m['\xa9cmt']=desc
         imagedata = requests.get(pic).content
         m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
+        m.save()
+    elif formats=='flac':
+        m = FLAC(all_name)
+        m['artist'] = artist
+        m['title'] = song_name
+        m['albumartist'] = artist
+        image = Picture()
+        image.type = 3
+        image.mime = 'image/jpeg'
+        image.desc = song_name
+        image.data = requests.get(pic).content
+        m.add_picture(image)
+        m['lyrics']=lrc
+        m['album'] = album
+        if date!=None or track!=None or desc!=None:
+            m['year']=date
+            if tracks!=None:
+                m['tracknumber']=str(track)
+                m['tracktotal']=str(tracks)
+            else:
+                pass
+            if desc!=None:   
+                m['description']=desc
+            else:
+                pass
+        else:
+            pass
         m.save()
 
 def album_info(mid,aid):
@@ -103,8 +132,9 @@ def songs(keyword):
             '2':'C600',
             '3': 'M800',
             '4': 'A000',
-            '5': 'F000'}
-        formats={'1':'mp3','2':'m4a','3':'mp3','4':'ape','5':'flac'}
+            '5': 'F000',
+            '6':'RS01'}
+        formats={'1':'mp3','2':'m4a','3':'mp3','4':'ape','5':'flac','6':'flac'}
         albumid=lists['album']['mid']
         info=album_info(mid,albumid)
         pic_url='http://y.gtimg.cn/music/photo_new/T002R800x800M000'+str(albumid)+'.jpg'
@@ -125,9 +155,18 @@ def songs(keyword):
                 wget.download(purl,artist+'-'+song_name+'.'+formats[types])
                 print('\n')
                 tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
+        elif types=='6':
+            purl=qmd_api.geturl(quality[types],mid,MediaMid,formats[types])
+            if purl==None:
+                print('这首歌是付费歌曲')
+                continue
+            else:
+                wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+                print('\n')
+                tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
         else:
             continue
-            
+
 def mv(keyword):
     # response = requests.get(url, params=params,headers=headers).json()
     response=api.search_music(keyword,12)

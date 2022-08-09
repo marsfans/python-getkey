@@ -199,7 +199,7 @@ def downSingle(prefix,mid,media_mid,extra):
     if link.find('qqmusic.qq.com') == -1:
         if link.find('"title":"Not Found"') != -1:
             # 开始第二次解析
-            vkey = parseSectionByNotFound(file, songmid)
+            vkey = parseSectionByNotFound(file, mid)
             if vkey == '':
                 # print(f"找不到资源文件! 解析歌曲下载地址失败！{log}")
                 return False
@@ -356,8 +356,6 @@ def geturl(prefix,mid,media_mid,extra):
     mkey, qq = decryptAndSetCookie(cookie)
     mkey_ = mkey
     mqq_ = qq
-    downSingle(prefix,mid,media_mid,extra)
+    # print(prefix,mid,media_mid,extra)
+    return downSingle(prefix,mid,media_mid,extra)
 
-
-
-# _main()
