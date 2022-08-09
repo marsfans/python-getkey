@@ -59,7 +59,7 @@ def clear():
     print('\033c', end='')
 
 
-def buildSearchContent(song='', page=1, page_per_num=100):
+def buildSearchContent(song='', page=1, page_per_num=20):
     return {
         "comm": {"ct": "19", "cv": "1845"},
         "music.search.SearchCgiService": {
@@ -79,7 +79,7 @@ def searchMusic(key="", page=1):
     data = data.encode('utf-8')
     res = sess.post(url, data, headers=getHead())
     jsons = res.json()
-
+    
     # 开始解析QQ音乐的搜索结果
     res = jsons['music.search.SearchCgiService']['data']
     list = res['body']['song']['list']
@@ -98,6 +98,7 @@ def searchMusic(key="", page=1):
             'time_public': i['time_public'],
             'title': i['title'],
             'file': i['file'],
+            'index_album':i['index_album']
         })
 
     # rebuild json
@@ -359,3 +360,4 @@ def geturl(prefix,mid,media_mid,extra):
     # print(prefix,mid,media_mid,extra)
     return downSingle(prefix,mid,media_mid,extra)
 
+# print(searchMusic("你的名字"))
