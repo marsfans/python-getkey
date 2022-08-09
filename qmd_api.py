@@ -202,11 +202,11 @@ def downSingle(prefix,mid,media_mid,extra):
             vkey = parseSectionByNotFound(file, mid)
             if vkey == '':
                 # print(f"找不到资源文件! 解析歌曲下载地址失败！{log}")
-                return False
+                return None
             link = f'http://ws.stream.qqmusic.qq.com/{vkey}&fromtag=140'
         else:
             # print(f"无法加载资源文件！解析歌曲下载地址失败！{log}")
-            return False
+            return None
     return link
 
     # # prepare
