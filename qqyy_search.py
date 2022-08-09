@@ -140,7 +140,7 @@ def songs(keyword):
         pic_url='http://y.gtimg.cn/music/photo_new/T002R800x800M000'+str(albumid)+'.jpg'
         lrc_url='https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid='+mid+'&format=json&nobase64=1'
         lrc_text=requests.get(lrc_url,headers=headers).json()['lyric']
-        types=input("1.128k;2.192k;3;320k;4.ape;5.flac:")
+        types=input("1.128k;2.192k;3;320k;4.ape;5.flac;6(24bit)FLAC:")
         if types=='q':
             break
         elif types=='1' or types=='2' or types=='3' or types=='4' or types=='5':
