@@ -3,7 +3,7 @@ import json
 import wget
 from prettytable import PrettyTable
 from mutagen.mp4 import MP4,MP4Cover
-from mutagen.mp3 import MP3
+from mutagen.oggvorbis import OggVorbis
 from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
 from mutagen.flac import FLAC,Picture
 from downloads import downloads
@@ -22,7 +22,7 @@ def tags(song_name,artist=None,album=None,pic=None,lrc=None,desc=None,date=None,
     else:
         all_name=song_name+'.'+formats
     if formats=='mp3':
-        m=MP3(all_name,ID3=ID3)
+        m=ID3(all_name)
         picure=requests.get(pic).content
         m['TIT2']=TIT2(encoding=3,text=song_name)
         m['TPE2'] =TPE2(encoding=3,text=artist)
@@ -77,6 +77,24 @@ def tags(song_name,artist=None,album=None,pic=None,lrc=None,desc=None,date=None,
         else:
             pass
         m.save()
+    elif formats=='ogg':
+        m=OggVorbis(all_name)
+        m['title']=song_name
+        m['artist'] =artist
+        m['album'] =album
+        image = Picture()
+        image.type = 3
+        image.mime = 'image/jpeg'
+        image.desc = song_name
+        image.data = requests.get(pic).content
+        m.add_picture(image)
+        # m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
+        m['lyrics']=lrc
+        m['comment']=desc
+        m['track']=str(track)
+        m['year']=date
+        m.save()
+
 
 def album_info(mid,aid):
     url='https://c.y.qq.com/v8/fcg-bin/musicmall.fcg'
@@ -140,21 +158,23 @@ def songs(keyword):
         # purl=music_info['req_0']['data']['midurlinfo'][0]['purl']
         quality={'1':'M500',
             '2':'C600',
-            '3': 'M800',
-            '4': 'A000',
-            '5': 'F000',
-            '6':'RS01'}
-        formats={'1':'mp3','2':'m4a','3':'mp3','4':'ape','5':'flac','6':'flac'}
+            '3':'O600',
+            '4': 'M800',
+            '5': 'A000',
+            '6': 'F000',
+            '7':'RS01'}
+        formats={'1':'mp3','2':'m4a','3':'ogg','4':'mp3','5':'ape','6':'flac','7':'flac'}
         albumid=lists['album']['mid']
         info=album_info(mid,albumid)
         pic_url='http://y.gtimg.cn/music/photo_new/T002R800x800M000'+str(albumid)+'.jpg'
         lrc_url='https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid='+mid+'&format=json&nobase64=1'
         lrc_text=requests.get(lrc_url,headers=headers).json()['lyric']
-        types=input("1.128k;2.192k;3;320k;4.ape;5.flac;6.(24bit)FLAC:")
+        types=input("1.128k;2.192k;3.ogg;4.320k;5.ape;6.flac;7.(24bit)FLAC:")
         if types=='q':
             break
-        elif types=='1' or types=='2' or types=='3' or types=='4' or types=='5':
-            purl=api.get_song_url_v2(mid,MediaMid,quality[types])
+        elif types=='1' or types=='2' or types=='3' or types=='4' or types=='5' or types=='6':
+            # purl=api.get_song_url_v2(quality[types],mid,MediaMid)
+            purl=qmd_api.geturl(quality[types],mid,MediaMid,formats[types])
             #print(pic_url)
             if purl=='':
                 print('这首歌是付费歌曲')
@@ -165,7 +185,7 @@ def songs(keyword):
                 wget.download(purl,artist+'-'+song_name+'.'+formats[types])
                 print('\n')
                 tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
-        elif types=='6':
+        elif types=='7':
             purl=qmd_api.geturl(quality[types],mid,MediaMid,formats[types])
             if purl==None:
                 print('这首歌是付费歌曲')
