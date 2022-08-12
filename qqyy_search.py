@@ -82,12 +82,6 @@ def tags(song_name,artist=None,album=None,pic=None,lrc=None,desc=None,date=None,
         m['title']=song_name
         m['artist'] =artist
         m['album'] =album
-        image = Picture()
-        image.type = 3
-        image.mime = 'image/jpeg'
-        image.desc = song_name
-        image.data = requests.get(pic).content
-        m.add_picture(image)
         # m['APIC'] =APIC(encoding=3,mime='image/jpeg',type=3,desc=song_name,data=picure)
         m['lyrics']=lrc
         m['comment']=desc
