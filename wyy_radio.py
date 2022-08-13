@@ -91,17 +91,15 @@ def tags(title, artist, formats, ablum=None,pic=None, lrc=None, year=None, track
         m['\xa9nam'] = title
         if pic != None:
             m['\xa9alb'] = ablum
-        else:
-            pass
         if pic != None:
             m['\xa9lyr'] = lrc
-        else:
-            pass
+        if track!=None:
+            m['trkn']=[(track,tracks)]
+        if year!=None:
+            m['\xa9day']=year
         if pic != None:
             imagedata = requests.get(pic).content
             m['covr'] = [MP4Cover(imagedata, imageformat=MP4Cover.FORMAT_JPEG)]
-        else:
-            pass
         if commot != None:
             m['\xa9cmt'] = commot
         else:
@@ -166,7 +164,7 @@ def song(search_url):
         album_id=single['album']['id']
         songs_json['data'].append({'id':single_id,'songname':single_name,'artist':single_artist,'albumname':single_albumname,'albumid':album_id})
         i = i + 1
-        tables.add_row([str(i), single_name, single_artist, single_albumname, single_id])
+        tables.add_row([str(i), single_name, single_artist, single_albumname,single_id])
     print(tables)
     while True:
         ind = input('选择下载第几个(q为退出)：')
@@ -191,7 +189,7 @@ def song(search_url):
                 formats='m4a'
             download(song['id'], song['artist'] + '-' + song['songname'],br=quality[types],formats=formats)
             tags(song['songname'],song['artist'],formats,ablum=song['albumname'],lrc=lrc,pic=info[1],track=info[4],commot=info[0],year=info[2],company=info[3],tracks=info[5])
-            print('\n')
+            # print('\n')
 
 
 def albums(search_url):
