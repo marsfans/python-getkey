@@ -181,6 +181,13 @@ def song(search_url):
                 exit()
             song=songs_json['data'][int(ind)-1]
             info=album_info(song['id'],song['albumid'])
+            if req['maxbr']==999000:
+                br="SQ"
+                pass
+            elif req['maxbr']==320000:
+                br="HQ"
+                pass
+            print(f'最高品质为{br}')
             types=input("请输入品质:")
             quality = {"1": "standard", "2": "higher", "3": "exhigh", "4": "lossless"}
             if types=='4':
