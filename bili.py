@@ -2,45 +2,41 @@ import requests
 from mutagen.mp4 import MP4, MP4Cover
 from tqdm import tqdm
 import os
-import pprint
+import re
+import time
 from prettytable import PrettyTable
 
 headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36",
-    "referer": "https://www.bilibili.com/"
+    "User-Agent": "vMozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36",
+    "referer": "https://www.bilibili.com/",
+    "cookie":"rpdid=|(u|kYmJJ|~R0J'uYukYlJRR|; buvid3=6E9BFCFA-45ED-7C0C-3330-03C109E6CBCF06043infoc; LIVE_BUVID=AUTO5516131728999233; CURRENT_QUALITY=80; video_page_version=v_old_home; i-wanna-go-back=-1; b_ut=5; buvid4=81F94D28-9929-B658-AC73-438DFE8E613C72199-022012922-cABoSJjJ1wPAC7s5+pG6x70wNWlskcVXxxkLLiPylNSI/hYX/m10uA==; CURRENT_BLACKGAP=0; fingerprint=bb8d87bec5146a6e4de13784e32cfd5d; buvid_fp_plain=undefined; buvid_fp=8003102286aec71b5997783862f643f5; DedeUserID=479407188; DedeUserID__ckMd5=c280ccc9b3c93d50; nostalgia_conf=-1; hit-dyn-v2=1; blackside_state=0; PVID=1; is-2022-channel=1; _uuid=E9B48C710-4104B-51BA-EA15-3C71C10971A4A98738infoc; bp_article_offset_479407188=692723305104277500; CURRENT_FNVAL=4048; SESSDATA=bcfe2b4c,1676933683,7ee0f*81; bili_jct=6b3616f52126ef74601497d762e0491b; sid=745nv29x; bp_video_offset_479407188=697998173606510600"
 }
 
+def timeStamp(timeNum):
+    timeArray=time.localtime(timeNum)
+    other=time.strftime("%Y-%m-%d %H:%M:%S", timeArray)
+    return other
 
 def tags(song_name, types, artist=None, album=None, lrc=None, pic=None, Comment=None):
-    if artist!=None:
+    if types=='m4a':
         file=artist+'-'+song_name+'.'+types
     else:
         file=song_name+'.'+types
     print(file)
     m = MP4(file)
-    if types=='m4a':
+    if artist!=None:
         m['aART'] = artist
         m['\xa9ART'] = artist
-    else:
-        pass
     m['\xa9nam'] = song_name
     if album != None:
         m['\xa9alb'] = album
-    else:
-        pass
     if Comment != None:
         m['\xa9cmt'] = Comment
-    else:
-        pass
     if lrc!=None:
         m['\xa9lyr'] = lrc
-    else:
-        pass
     if pic!=None:
         imagedata = requests.get(pic).content
         m['covr'] = [MP4Cover(imagedata, imageformat=MP4Cover.FORMAT_JPEG)]
-    else:
-        pass
     m.save()
 
 def download(title, author,format, url):
@@ -92,7 +88,7 @@ def audio():
         pass
 
 def geturl(bvid,cid,title,author=None,pic=None,desc=None):
-    urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=0&fnval=80&fnver=0&fourk=1'
+    urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=80&fnver=0&fnval=4048&fourk=1'
     v_json = requests.get(urlv, headers=headers).json()
     v_play = v_json['data']['dash']['video']
     a_play = v_json['data']['dash']['audio']
@@ -114,7 +110,7 @@ def geturl(bvid,cid,title,author=None,pic=None,desc=None):
         ta=author+'-'+title.replace(' ', '_')
     else:
         ta=title.replace(' ', '_')
-    av = input('是否要下载视频/音频（e.1+7/7)：')
+    av = input('是否要下载视频/音频（e.3+13/13)：')
     if '+' in av and 2==len(av.split('+')):
         av_list=av.split('+')
         for j in av_list:
@@ -123,7 +119,7 @@ def geturl(bvid,cid,title,author=None,pic=None,desc=None):
         os.rename(title.replace(' ', '_') + '.mp4', title.replace('_', ' ') + '.mp4')
         os.remove(f"{title.replace(' ', '')}[{av_list[0]}].m4s")
         os.remove(f"{title.replace(' ', '')}[{av_list[1]}].m4s")
-        tags(title, 'mp4', pic=pic, Comment=desc)
+        tags(title, 'mp4',author, pic=pic, Comment=desc)
     else:
         download(title.replace(' ', '_'),author,'m4s',avs[int(av)-1]['baseUrl'])
         os.system('ffmpeg -i '+author+'-'+title.replace(' ', '_')+'.m4s -acodec copy '+author+'-'+title.replace(' ', '_')+'.m4a')
@@ -133,7 +129,8 @@ def geturl(bvid,cid,title,author=None,pic=None,desc=None):
 
 def video(title,author,bvid,pic,desc):
     cid_url='https://api.bilibili.com/x/player/pagelist?bvid='+bvid
-    cid=requests.get(cid_url,headers=headers).json()['data'][0]['cid']
+    data=requests.get(cid_url,headers=headers).json()
+    cid=data['data'][0]['cid']
     geturl(bvid,cid,title,author=author,pic=pic,desc=desc)
 
 def bangumi(season_id,title):
@@ -167,7 +164,7 @@ def media_ft(ep,title,s):
     share_copy=req[int(s)-1]['share_copy']
     bvid=req[int(s)-1]['bvid']
     if badge=='限免':
-        urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=0&fnval=80&fnver=0&fourk=1'
+        urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
         av_list=[]
         r=requests.get(urls,headers=headers).json()
         v_play=r['data']['dash']['video'][1]['baseUrl']
@@ -194,23 +191,26 @@ def search():
     # pprint.pprint(data)
     if ty == '1':
         i_json={'data':[]}
-        table = PrettyTable(['序号', 'bv号', '标题', '作者'])
+        table = PrettyTable(['序号', 'bv号', '标题', '作者','时间'])
         for i in range(len(data)):
             title = data[i]['title'].replace('<em class="keyword">', '').replace('</em>', '')
             bvid = data[i]['bvid']
             author = data[i]['author']
             pic='https:'+data[i]['pic']
             tag=data[i]['tag'].replace(',',';')
-            y={'title':title,'bvid':bvid,'author':author,'pic':pic,'tag':tag}
+            create_time=timeStamp(data[i]['pubdate'])
+            y={'title':title,'bvid':bvid,'author':author,'pic':pic,'tag':tag,'year':create_time}
             i_json['data'].append(y)
-            table.add_row([i + 1, bvid, title, author])
+            table.add_row([i + 1, bvid, title, author,create_time])
         print(table)
         ind=input('请输入要下载哪一个：')
+        if ind=='q':
+            exit()
         newi_json=i_json['data'][int(ind)-1]
         video(newi_json['title'],newi_json['author'],newi_json['bvid'],newi_json['pic'],newi_json['tag'])
     elif ty == '2':
         table = PrettyTable(['序号', 'ssid号', '标题'])
-        #print(data)
+        # print(data)
         j=1
         mids_titles={'data':[]}
         for i in data:
@@ -221,11 +221,14 @@ def search():
             j=j+1
         print(table)
         ind=input('选择那个节目：')
+        if ind=='q':
+            exit()
         bangumi(mids_titles['data'][int(ind)-1]['season_id'],mids_titles['data'][int(ind)-1]['title'])
     elif ty == '3':
         table = PrettyTable(['序号', 'ep号', '标题'])
         eps = data[0]['eps']
         eps.reverse()
+        # print(eps)
         dic={'data':[]}
         for i in range(len(eps)):
             eid = eps[i]['id']
@@ -235,9 +238,9 @@ def search():
             table.add_row([i + 1, eid, title])
         print(table)
         ind=input('请输入要下载那个:')
+        if ind=='q':
+            exit()
         data=dic['data'][int(ind)-1]
         media_ft(data['eid'],data['title'],ind)
-    else:
-        pass
 
 search()
