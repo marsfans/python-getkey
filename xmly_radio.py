@@ -3,9 +3,11 @@ import json
 import time
 import wget
 import os
+import re
 from prettytable import PrettyTable
 from mutagen.mp3 import MP3
 from mutagen.id3 import ID3,TIT2,TPE1,TPE2,TALB,APIC,TRCK,TYER
+from downloads import downloads
 
 headers={
 	    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
@@ -34,7 +36,7 @@ def album_info(ids):
 	url='https://www.ximalaya.com/revision/album/v1/getTracksList?albumId='+ids
 	
 	data=requests.get(url,headers=headers).json()
-	albumtitle=data['data']['tracks'][0]['albumTitle']
+	albumtitle=re.sub('[\/:*?"<>|]',' ',data['data']['tracks'][0]['albumTitle'])
 	if not os.path.exists(albumtitle):
 		os.mkdir(albumtitle)
 	nub=data['data']['trackTotalCount']
@@ -51,10 +53,10 @@ def album_info(ids):
 			artist=track['nickname']
 			index=track['orderNo']
 			trackId=track['trackId']
-			title=track['title']
+			title=re.sub('[\/:*?"<>|]',' ',track['title'])
 			playCount=track['comments']
 			createDateFormat=track['createdAt']
-			albumTitle=track['albumTitle']
+			albumTitle=re.sub('[\/:*?"<>|]',' ',track['albumTitle'])
 			play_url=track['playUrl64']
 			image=track['coverLarge']
 			date=timeStamp(createDateFormat)
@@ -63,15 +65,15 @@ def album_info(ids):
 			# play_data=requests.get(download,headers=headers).json()
 			# play_url=play_data['data']['src']
 			if not os.path.exists(albumtitle+'/'+title + '.mp3'):
-				wget.download(play_url, albumtitle+'/'+title + '.mp3')
+				# wget.download(play_url, albumtitle+'/'+title + '.mp3')
+				downloads(play_url,albumtitle+'/'+title ,'mp3')
 			# os.system("ffmpeg -i "+title+".m4a -vn -ar 44100 -ac 2 -ab 128k -f mp3 "+title+".mp3")
 			# os.remove(title+".m4a")
 				tags(str(index),title,artist,albumTitle,image,date)
-				print('\n')
 			#print(play_url)
 
 def search():
-	key=input('请输入链接：')
+	key=input('请输入关键字：')
 	search=f'https://www.ximalaya.com/revision/search/main?core=album&kw={key}&page=1&spellchecker=true&rows=20&condition=relation&device=iPhone&fq=&paidFilter=false'
 	lists=requests.get(search,headers=headers).json()['data']['album']['docs']
 	table=PrettyTable(['序号','主播','专辑名','时间'])
@@ -79,7 +81,7 @@ def search():
 	album_id=[]
 	for i in lists:
 		artist=i['nickname']
-		album_name=i['title']
+		album_name=re.sub('[\/:*?"<>|]',' ',i['title'])
 		updatedAt=i['updatedAt']
 		date=timeStamp(updatedAt)
 		table.add_row([s,artist,album_name,date])
