@@ -8,10 +8,13 @@ from downloads import downloads
 
 
 headers={
-	'authorization': 'Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkNSRjVITkJHUFEifQ.eyJpc3MiOiI4Q1UyNk1LTFM0IiwiaWF0IjoxNjQ1MDQ2NDk4LCJleHAiOjE2NTIzMDQwOTh9.vq7kIkV9cmwiN5sZ7-k5Zh2Lh3r1LlciBaJAdLvKYbW68_DHjEnw8-dJ-yYSZyUSZU3qXMI_CywVDCkXOXGI2w',
+	'authorization': 'Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkNSRjVITkJHUFEifQ.eyJpc3MiOiI4Q1UyNk1LTFM0IiwiaWF0IjoxNjYwMTYwNDA5LCJleHAiOjE2Njc0MTgwMDksInJvb3RfaHR0cHNfb3JpZ2luIjpbImFwcGxlLmNvbSJdfQ.RwgwhE35rgdzrA6--e_u_daVv9FD658fzDHsdoglbU6cNgK3cuCatGN1O8U9Jn-5Gjdzvf9ktUR46VbVgUJqvw',
 	'origin': 'https://podcasts.apple.com',
 	'referer': 'https://podcasts.apple.com',
-	'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36',
+	'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36'
+}
+proixes={
+	'http':'http://127.0.0.1:1082'
 }
 def tags(song_name, artist, album, types, pic=None,year=None,track=None,tracks=None,desc=None,grp=None,website_url=None,catg=None,egid=None,cprt=None):
     if types == 'mp3':
@@ -74,7 +77,7 @@ while True:
 		try:
 			pic_url=i['attributes']['artwork']['url'][:-14]+'/900x0w'
 			artistname=i['attributes']['artistName']
-			name=i['attributes']['name']
+			name=i['attributes']['name'].replace('|',' ')
 			date=i['attributes']['releaseDateTime']
 			guid=i['attributes']['guid']
 			genre=i['attributes']['genreNames'][0]
@@ -113,7 +116,7 @@ while True:
 			types='m4a'
 		else:
 			types='mp3'
-		downloads(ts['assetUrl'],ts['name'],types)
-		tags(ts['name'],ts['artistname'],keys,types,pic=picUrl,year=ts['date'],track=index,tracks=len(new_list),desc=ts['desc'],grp=ts['genre'],website_url=ts['website_url'],catg=ts['type'],egid=ts['guid'],cprt=ts['copyright'])
+		downloads(ts['assetUrl'],ts['name'].replace(':',''),types)
+		tags(ts['name'].replace(':',''),ts['artistname'],keys,types,pic=picUrl,year=ts['date'],track=index,tracks=len(new_list),desc=ts['desc'],grp=ts['genre'],website_url=ts['website_url'],catg=ts['type'],egid=ts['guid'],cprt=ts['copyright'])
 	else:
 		pass
