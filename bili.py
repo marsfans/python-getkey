@@ -90,10 +90,11 @@ def audio():
 def geturl(bvid,cid,title,author=None,pic=None,desc=None):
     urlv = f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={str(cid)}&qn=80&fnver=0&fnval=4048&fourk=1'
     v_json = requests.get(urlv, headers=headers).json()
+    # print(v_json)
     v_play = v_json['data']['dash']['video']
     a_play = v_json['data']['dash']['audio']
     avs=v_play+a_play
-    # print(avs)
+    # print(v_json)
     table=PrettyTable(['id','类型','编码','分辨率'])
     for js in avs:
         av_id=js['id']
@@ -157,29 +158,44 @@ def bangumi(season_id,title):
 
 def media_ft(ep,title,s):
     print(ep,title)
-    urlv='http://api.bilibili.com/pgc/view/web/season?ep_id='+str(ep)
+    urlv='http://api.bilibili.com/pgc/view/web/season?season_id='+str(ep)
     req=requests.get(urlv,headers=headers).json()['result']['episodes']
-    badge=req[int(s)-1]['badge']
-    cid=req[int(s)-1]['cid']
-    share_copy=req[int(s)-1]['share_copy']
-    bvid=req[int(s)-1]['bvid']
-    if badge=='限免':
-        urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
-        av_list=[]
-        r=requests.get(urls,headers=headers).json()
-        v_play=r['data']['dash']['video'][1]['baseUrl']
-        a_play=r['data']['dash']['audio'][0]['baseUrl']
-        av_list.append(v_play)
-        av_list.append(a_play)
-        for j in range(len(av_list)):
-            video_download(share_copy.replace(' ',''),av_list[j],str(j))
-        os.system(f"ffmpeg -i {share_copy.replace(' ','')}[0].m4s -i {share_copy.replace(' ','')}[1].m4s -vcodec copy -acodec copy {share_copy.replace(' ','_')}.mp4")
-        os.rename(share_copy.replace(' ','_')+'.mp4',share_copy.replace('_',' ')+'.mp4')
-        os.remove(share_copy.replace(' ','')+'[0].m4s')
-        os.remove(share_copy.replace(' ','')+'[1].m4s')
-    else:
-        print('这个是会员视频，暂不能下载')
-        exit()
+    table=PrettyTable(['序号','标题','类型'])
+    for i in req:
+        bvid=i['bvid']
+        cid=i['cid']
+        badge=i['badge']
+        index=i['title']
+        title=i['long_title']
+        table.add_row([index,title,badge])
+    print(table)
+    while True:
+        s=input('请输入要下载哪一个：')
+        if s=='q':
+            exit():
+        if badge!='会员':
+            badge=req[int(s)-1]['badge']
+            cid=req[int(s)-1]['cid']
+            share_copy=req[int(s)-1]['long_title']
+            bvid=req[int(s)-1]['bvid']
+            index=req[int(s)-1]['title']
+            print(badge)
+            urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
+            av_list=[]
+            r=requests.get(urls,headers=headers).json()
+            v_play=r['data']['dash']['video'][1]['baseUrl']
+            a_play=r['data']['dash']['audio'][0]['baseUrl']
+            av_list.append(v_play)
+            av_list.append(a_play)
+            for j in range(len(av_list)):
+                video_download(share_copy.replace(' ',''),av_list[j],str(j))
+            os.system(f"ffmpeg -i {share_copy.replace(' ','')}[0].m4s -i {share_copy.replace(' ','')}[1].m4s -vcodec copy -acodec copy {share_copy.replace(' ','_')}.mp4")
+            os.rename(share_copy.replace(' ','_')+'.mp4',index+'.'+share_copy.replace('_',' ')+'.mp4')
+            os.remove(share_copy.replace(' ','')+'[0].m4s')
+            os.remove(share_copy.replace(' ','')+'[1].m4s')
+        else:
+            print('这个是会员视频，暂不能下载')
+            exit()
 
 def search():
     keys = input('输入关键字：')
@@ -226,13 +242,13 @@ def search():
         bangumi(mids_titles['data'][int(ind)-1]['season_id'],mids_titles['data'][int(ind)-1]['title'])
     elif ty == '3':
         table = PrettyTable(['序号', 'ep号', '标题'])
-        eps = data[0]['eps']
-        eps.reverse()
-        # print(eps)
+        # eps = data[0]['eps']
+        # eps.reverse()
+        # print(data)
         dic={'data':[]}
-        for i in range(len(eps)):
-            eid = eps[i]['id']
-            title = eps[i]['title']
+        for i in range(len(data)):
+            eid = data[i]['season_id']
+            title = data[i]['title'].replace('<em class="keyword">','').replace('</em>','')
             ls={'eid':eid,'title':title}
             dic['data'].append(ls)
             table.add_row([i + 1, eid, title])
