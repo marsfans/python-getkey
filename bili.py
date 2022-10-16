@@ -156,30 +156,36 @@ def bangumi(season_id,title):
     else:
         geturl(bv,cid,t)
 
-def media_ft(ep,title,s):
-    print(ep,title)
+def media_ft(ep,atitle,s):
+    print(ep,atitle)
     urlv='http://api.bilibili.com/pgc/view/web/season?season_id='+str(ep)
     req=requests.get(urlv,headers=headers).json()['result']['episodes']
     table=PrettyTable(['序号','标题','类型'])
+    j=1
     for i in req:
         bvid=i['bvid']
         cid=i['cid']
         badge=i['badge']
         index=i['title']
         title=i['long_title']
-        table.add_row([index,title,badge])
+        table.add_row([j,title,badge])
+        j=j+1
     print(table)
     while True:
         s=input('请输入要下载哪一个：')
         if s=='q':
-            exit():
+            exit()
+        badge=req[int(s)-1]['badge']
+        # print(badge)
         if badge!='会员':
-            badge=req[int(s)-1]['badge']
             cid=req[int(s)-1]['cid']
             share_copy=req[int(s)-1]['long_title']
             bvid=req[int(s)-1]['bvid']
             index=req[int(s)-1]['title']
-            print(badge)
+            all_name=atitle+'：'+index+'.'+share_copy.replace('_',' ')+'.mp4'
+            print(all_name)
+            if os.path.isfile(all_name):
+                continue
             urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
             av_list=[]
             r=requests.get(urls,headers=headers).json()
@@ -190,7 +196,7 @@ def media_ft(ep,title,s):
             for j in range(len(av_list)):
                 video_download(share_copy.replace(' ',''),av_list[j],str(j))
             os.system(f"ffmpeg -i {share_copy.replace(' ','')}[0].m4s -i {share_copy.replace(' ','')}[1].m4s -vcodec copy -acodec copy {share_copy.replace(' ','_')}.mp4")
-            os.rename(share_copy.replace(' ','_')+'.mp4',index+'.'+share_copy.replace('_',' ')+'.mp4')
+            os.rename(share_copy.replace(' ','_')+'.mp4',all_name)
             os.remove(share_copy.replace(' ','')+'[0].m4s')
             os.remove(share_copy.replace(' ','')+'[1].m4s')
         else:
