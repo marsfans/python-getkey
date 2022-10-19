@@ -23,6 +23,12 @@ for x in data:
     data_list.append((title,play_url))
 print(table)
 # print(data_list)
-index=input('请输入你要收听哪一集：')
-print(data_list[(int(index)-1)][0])
-os.system(f'mpv {data_list[(int(index)-1)][1]}')
+while True:
+    index=input('请输入你要收听哪一集：')
+    if index=='q':
+        exit()
+    elif index=='':
+        continue
+    else:
+        print(data_list[(int(index)-1)][0])
+        os.system(f'mpv {data_list[(int(index)-1)][1]}')
