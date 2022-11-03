@@ -9,12 +9,11 @@ from mutagen.mp3 import MP3
 from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.flac import FLAC, Picture
-import html
 from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT,TRCK,TYER,COMM
 
 headers={
-	'Cookie': '_ga=GA1.2.1309955747.1655969648; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1667455285; _gid=GA1.2.108301880.1667455285; kw_token=A19XUWBZN4N; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1667456823',
-	'csrf':'A19XUWBZN4N',
+	'Cookie': '_ga=GA1.2.1897142952.1639460786; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1640077078,1640149603,1640486246,1640825524; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1640825524; _gid=GA1.2.467871692.1640825524; _gat=1; kw_token=X7O936HRC8E',
+	'csrf': 'X7O936HRC8E',
 	'Host': 'www.kuwo.cn',
 	'origin': 'https://www.kuwo.cn/',
 	'Referer': 'https://www.kuwo.cn/',
@@ -37,7 +36,7 @@ def down(url,all_name):
 	pbar.close()
 	f.close()
 
-def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,track=None,tracks=None,all_name=None):
+def tags(song_name,artist=None,album=None,formats=None,pic=None,lrc=None,date=None,desc=None,track=None,tracks=None,all_name=None):
 	if formats=='mp3':
 		m=MP3(all_name+'.'+formats,ID3=ID3)
 		picure=requests.get(pic).content
@@ -90,7 +89,7 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 		else:
 			pass
 		tags.save(all_name + '.'+formats)
-	else:
+	elif formats=='flac':
 		m = FLAC(all_name + '.' + formats)
 		m['artist'] = artist
 		m['title'] = song_name
@@ -117,6 +116,11 @@ def tags(song_name,artist,album,formats,pic=None,lrc=None,date=None,desc=None,tr
 		else:
 			pass
 		m.save()
+	elif formats=='mp4':
+		m=MP4(song_name+'.'+formats)
+		m['\xa9nam'] = song_name
+		m.save()
+
 def album_info(rid,albumid):
 	album_url=f'https://www.kuwo.cn/api/www/album/albumInfo?albumId={albumid}&pn=1&rn=100&httpsStatus=1'
 	data=requests.get(album_url,headers=headers).json()
@@ -183,9 +187,9 @@ def songs(url):
 	data_list=json_data['data']['list']
 	# print(data_list)
 	for data in data_list:
-		song_name=html.unescape(data['name'])
-		singer_name=html.unescape(data['artist'])
-		album=html.unescape(data['album'])
+		song_name=data['name'].replace('&nbsp;',' ').replace("&apos;","'")
+		singer_name=data['artist'].replace('&nbsp;',' ').replace("&apos;","'")
+		album=data['album'].replace('&nbsp;',' ').replace("&apos;","'")
 		albumid=data['albumid']
 		rid=data['rid']
 		pic=data['pic'].replace('120','1000')
@@ -206,10 +210,10 @@ def songs(url):
 				t=time.strftime('%M:%S',time.gmtime(float(times)))
 				lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 		print(rid)
-		if albumid!='0':
+		if albumid!=None:
 			info=album_info(rid,albumid)
 		else:
-			info=(None,None,None,None)
+			info=(None,None,None)
 		#print(lrc)
 		print(singer_name+'\t'+song_name+'\t'+album)
 		#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
@@ -246,7 +250,7 @@ def album(url):
 		album=musiclist[data]['album'].replace('&nbsp;',' ').replace("&apos;","'")
 		rid=musiclist[data]['musicrid'].replace('MUSIC_','')
 		lrc_url='https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId='+str(rid).replace('MUSIC_','')
-		lrc_json=requests.get(lrc_url,headers=headers1).json()
+		lrc_json=requests.get(lrc_url,headers=headers).json()
 		if 'None' in str(lrc_json['data']['lrclist']):
 			lrc='[00:00.00]纯音乐，请欣赏'
 		else:
@@ -294,7 +298,7 @@ def playlist(url):
 		albumid=s['albumid']
 		albumpic=s['albumpic'].replace('500','900')
 		lrc_url='https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId='+str(rid).replace('MUSIC_','')
-		lrc_json=requests.get(lrc_url,headers=headers1).json()
+		lrc_json=requests.get(lrc_url,headers=headers).json()
 		if 'None' in str(lrc_json['data']['lrclist']):
 			lrc='[00:00.00]纯音乐，请欣赏'
 		else:
@@ -309,28 +313,30 @@ def playlist(url):
 		downloads(tys,rid,name,artist,album,albumpic,lrc,date=releaseDate,desc=info[1],track=track,tracks=info[3],dir1=playlist_name)
 
 def mv(url):
-	mv_info=requests.get(url,headers=headers).json()
-	# print(mv_info)
-	mvlist=mv_info['data']['mvlist']
-	table=PrettyTable(['序号','名称','艺术家'])
-	mvs=[]
+	mv_headers={
+		'Referer':'http://www.kuwo.cn/mvs',
+		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36'
+	}
+	json=requests.get(url,headers=headers).json()
+	mvlist=json['data']['mvlist']
+	table=PrettyTable(['序号','艺术家','歌名'])
+	mvlistids=[]
 	for x in range(len(mvlist)):
-		name=mv_info['data']['mvlist'][x]['name']
-		artist=mv_info['data']['mvlist'][x]['artist']
-		mid=mv_info['data']['mvlist'][x]['id']
-		mvs.append(mid)
+		artist=mvlist[x]['artist'].replace('&nbsp;',' ')
+		name=mvlist[x]['name'].replace('&nbsp;',' ')
+		mvid=mvlist[x]['id']
 		x=x+1
-		table.add_row([x,name,artist])
+		table.add_row([x,artist,name])
+		mvlistids.append((mvid,artist,name))
 	print(table)
-	ind=input('你要下载哪一个：')
-	mvurl=f'https://m.kuwo.cn/newh5app/api/mobile/v1/video/info/{mvs[int(ind)-1]}?source=7'
-	mv_data=requests.get(mvurl,headers=headers1).json()
-	play_url=mv_data['data']['url']
-	mvname=mv_data['data']['name']
-	down(play_url,mvname+'.mp4')
+	key=input('选择要下载哪个mv：')
+	# down(url,name[int(key)-1])
+	url=f'https://www.kuwo.cn/api/v1/www/music/playUrl?mid={str(mvlistids[int(key)-1][0])}&type=mv&httpsStatus=1'
+	play=requests.get(url,headers=mv_headers).json()['data']['url']
+	down(play,str(mvlistids[int(key)-1][2]).replace('/',' ')+'.mp4')
+	tags(str(mvlistids[int(key)-1][2]).replace('/',' '),formats='mp4')
 
-		
-keys=input('选择类型(1.单曲;2.专辑;3.歌单;4.mv)：')
+keys=input('选择类型(1.单曲 2.专辑 3.歌单 4.MV)：')
 key=input('请输入歌名：')
 music_list={'1':'Music','2':'Album','3':'PlayList','4':'Mv'}
 url=f'http://www.kuwo.cn/api/www/search/search{music_list[keys]}BykeyWord?key={key}&pn=1&rn=30&httpsStatus=1'
