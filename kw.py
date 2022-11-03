@@ -13,8 +13,8 @@ import html
 from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT,TRCK,TYER,COMM
 
 headers={
-	'Cookie': '_ga=GA1.2.1897142952.1639460786; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1640077078,1640149603,1640486246,1640825524; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1640825524; _gid=GA1.2.467871692.1640825524; _gat=1; kw_token=X7O936HRC8E',
-	'csrf': 'X7O936HRC8E',
+	'Cookie': '_ga=GA1.2.1309955747.1655969648; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1667455285; _gid=GA1.2.108301880.1667455285; kw_token=A19XUWBZN4N; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1667456823',
+	'csrf':'A19XUWBZN4N',
 	'Host': 'www.kuwo.cn',
 	'origin': 'https://www.kuwo.cn/',
 	'Referer': 'https://www.kuwo.cn/',
@@ -194,7 +194,7 @@ def songs(url):
 		else:
 			pass
 		lrc_url='https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId='+str(rid).replace('MUSIC_','')
-		lrc_json=requests.get(lrc_url,headers=headers1).json()
+		lrc_json=requests.get(lrc_url,headers=headers).json()
 		if 'None' in str(lrc_json['data']['lrclist']):
 			lrc='[00:00.00]纯音乐，请欣赏'
 		else:
