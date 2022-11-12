@@ -7,9 +7,12 @@ import time
 from prettytable import PrettyTable
 
 headers = {
-    "User-Agent": "vMozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36",
     "referer": "https://www.bilibili.com/",
     "cookie":"rpdid=|(u|kYmJJ|~R0J'uYukYlJRR|; buvid3=6E9BFCFA-45ED-7C0C-3330-03C109E6CBCF06043infoc; LIVE_BUVID=AUTO5516131728999233; CURRENT_QUALITY=80; video_page_version=v_old_home; i-wanna-go-back=-1; b_ut=5; buvid4=81F94D28-9929-B658-AC73-438DFE8E613C72199-022012922-cABoSJjJ1wPAC7s5+pG6x70wNWlskcVXxxkLLiPylNSI/hYX/m10uA==; CURRENT_BLACKGAP=0; fingerprint=bb8d87bec5146a6e4de13784e32cfd5d; buvid_fp_plain=undefined; buvid_fp=8003102286aec71b5997783862f643f5; DedeUserID=479407188; DedeUserID__ckMd5=c280ccc9b3c93d50; nostalgia_conf=-1; hit-dyn-v2=1; blackside_state=0; PVID=1; is-2022-channel=1; _uuid=E9B48C710-4104B-51BA-EA15-3C71C10971A4A98738infoc; bp_article_offset_479407188=692723305104277500; CURRENT_FNVAL=4048; SESSDATA=bcfe2b4c,1676933683,7ee0f*81; bili_jct=6b3616f52126ef74601497d762e0491b; sid=745nv29x; bp_video_offset_479407188=697998173606510600"
+}
+headers1 = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36"
 }
 
 def timeStamp(timeNum):
@@ -40,7 +43,7 @@ def tags(song_name, types, artist=None, album=None, lrc=None, pic=None, Comment=
     m.save()
 
 def download(title, author,format, url):
-    r = requests.get(url, headers=headers)
+    r = requests.get(url, headers=headers1)
     pbar = tqdm(total=int(r.headers.get('Content-Length')), unit='B', unit_scale=True, desc=title)
     with(open(author + '-' + title + '.'+format, 'wb')) as f:
         # f.write(url.content)
@@ -67,10 +70,13 @@ def video_download(title, url,j):
 
 def audio():
     IDS = input('输入B站音频链接：').replace('https://www.bilibili.com/audio/au', '')
-    aui_info = 'https://www.bilibili.com/audio/music-service-c/web/song/info?sid=' + IDS
-    aui_url = 'http://www.bilibili.com/audio/music-service-c/web/url?sid=' + IDS
+    if IDS=='q':
+        exit()
+    aui_info = f'https://www.bilibili.com/audio/music-service-c/web/song/info?sid={IDS}'
+    aui_url = f'https://www.bilibili.com/audio/music-service-c/url?songid={IDS}&mid=293793435&privilege=2&quality=3&platform=android'
     # lrc_url='https://www.bilibili.com/audio/music-service-c/web/song/lyric?sid='+IDS
     play_url = requests.get(aui_url, headers=headers).json()['data']['cdns'][0]
+    print(play_url)
     infos = requests.get(aui_info).json()['data']
     author = infos['author']
     title = infos['title'].replace(' | ', '')
@@ -82,7 +88,8 @@ def audio():
     else:
         lrc = '[00:00.00]暂无歌词'
     if os.path.exists(author + '-' + title + '.m4a') != True:
-        download(title, author, 'm4a',play_url)
+        # download(title, author, 'm4a',play_url)
+        os.system(f'wget "{play_url}" -O "{author}-{title}.m4a"')
         tags(title, 'm4a',author, lrc=lrc, pic=cover_url, Comment=intro)
     else:
         pass
@@ -205,64 +212,68 @@ def media_ft(ep,atitle,s):
 
 def search():
     keys = input('输入关键字：')
-    ty = input('选择类型(1.视频;2.番剧;3.影视):')
-    types = {'1': 'video', '2': 'media_bangumi', '3': 'media_ft'}
-    search_json = 'https://api.bilibili.com/x/web-interface/search/type?search_type=' + types[ty] + '&keyword=' + keys
-    all_items = requests.get(search_json, headers=headers).json()
-    data = all_items['data']['result']
-    # pprint.pprint(data)
-    if ty == '1':
-        i_json={'data':[]}
-        table = PrettyTable(['序号', 'bv号', '标题', '作者','时间'])
-        for i in range(len(data)):
-            title = data[i]['title'].replace('<em class="keyword">', '').replace('</em>', '')
-            bvid = data[i]['bvid']
-            author = data[i]['author']
-            pic='https:'+data[i]['pic']
-            tag=data[i]['tag'].replace(',',';')
-            create_time=timeStamp(data[i]['pubdate'])
-            y={'title':title,'bvid':bvid,'author':author,'pic':pic,'tag':tag,'year':create_time}
-            i_json['data'].append(y)
-            table.add_row([i + 1, bvid, title, author,create_time])
-        print(table)
-        ind=input('请输入要下载哪一个：')
-        if ind=='q':
-            exit()
-        newi_json=i_json['data'][int(ind)-1]
-        video(newi_json['title'],newi_json['author'],newi_json['bvid'],newi_json['pic'],newi_json['tag'])
-    elif ty == '2':
-        table = PrettyTable(['序号', 'ssid号', '标题'])
-        # print(data)
-        j=1
-        mids_titles={'data':[]}
-        for i in data:
-            season_id=i['season_id']
-            title=i['title'].replace('<em class="keyword">','').replace('</em>','')
-            mids_titles['data'].append({'season_id':season_id,'title':title})
-            table.add_row([j,season_id,title])
-            j=j+1
-        print(table)
-        ind=input('选择那个节目：')
-        if ind=='q':
-            exit()
-        bangumi(mids_titles['data'][int(ind)-1]['season_id'],mids_titles['data'][int(ind)-1]['title'])
-    elif ty == '3':
-        table = PrettyTable(['序号', 'ep号', '标题'])
-        # eps = data[0]['eps']
-        # eps.reverse()
-        # print(data)
-        dic={'data':[]}
-        for i in range(len(data)):
-            eid = data[i]['season_id']
-            title = data[i]['title'].replace('<em class="keyword">','').replace('</em>','')
-            ls={'eid':eid,'title':title}
-            dic['data'].append(ls)
-            table.add_row([i + 1, eid, title])
-        print(table)
-        ind=input('请输入要下载那个:')
-        if ind=='q':
-            exit()
-        data=dic['data'][int(ind)-1]
-        media_ft(data['eid'],data['title'],ind)
+    ty = input('选择类型(1.视频;2.番剧;3.影视;4.音乐):')
+    if ty=='4':
+      while True:            
+        audio()
+    else:
+        types = {'1': 'video', '2': 'media_bangumi', '3': 'media_ft'}
+        search_json = 'https://api.bilibili.com/x/web-interface/search/type?search_type=' + types[ty] + '&keyword=' + keys
+        all_items = requests.get(search_json, headers=headers).json()
+        data = all_items['data']['result']
+        # pprint.pprint(data)
+        if ty == '1':
+            i_json={'data':[]}
+            table = PrettyTable(['序号', 'bv号', '标题', '作者','时间'])
+            for i in range(len(data)):
+                title = data[i]['title'].replace('<em class="keyword">', '').replace('</em>', '')
+                bvid = data[i]['bvid']
+                author = data[i]['author']
+                pic='https:'+data[i]['pic']
+                tag=data[i]['tag'].replace(',',';')
+                create_time=timeStamp(data[i]['pubdate'])
+                y={'title':title,'bvid':bvid,'author':author,'pic':pic,'tag':tag,'year':create_time}
+                i_json['data'].append(y)
+                table.add_row([i + 1, bvid, title, author,create_time])
+            print(table)
+            ind=input('请输入要下载哪一个：')
+            if ind=='q':
+                exit()
+            newi_json=i_json['data'][int(ind)-1]
+            video(newi_json['title'],newi_json['author'],newi_json['bvid'],newi_json['pic'],newi_json['tag'])
+        elif ty == '2':
+            table = PrettyTable(['序号', 'ssid号', '标题'])
+            # print(data)
+            j=1
+            mids_titles={'data':[]}
+            for i in data:
+                season_id=i['season_id']
+                title=i['title'].replace('<em class="keyword">','').replace('</em>','')
+                mids_titles['data'].append({'season_id':season_id,'title':title})
+                table.add_row([j,season_id,title])
+                j=j+1
+            print(table)
+            ind=input('选择那个节目：')
+            if ind=='q':
+                exit()
+            bangumi(mids_titles['data'][int(ind)-1]['season_id'],mids_titles['data'][int(ind)-1]['title'])
+        elif ty == '3':
+            table = PrettyTable(['序号', 'ep号', '标题'])
+            # eps = data[0]['eps']
+            # eps.reverse()
+            # print(data)
+            dic={'data':[]}
+            for i in range(len(data)):
+                eid = data[i]['season_id']
+                title = data[i]['title'].replace('<em class="keyword">','').replace('</em>','')
+                ls={'eid':eid,'title':title}
+                dic['data'].append(ls)
+                table.add_row([i + 1, eid, title])
+            print(table)
+            ind=input('请输入要下载那个:')
+            if ind=='q':
+                exit()
+            data=dic['data'][int(ind)-1]
+            media_ft(data['eid'],data['title'],ind)
 
 search()
