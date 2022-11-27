@@ -56,7 +56,7 @@ def video_info(vid):
     url=f'https://www.acfun.cn/v/ac{vid}?quickViewId=videoInfo_new&reqID=4&ajaxpipe=1&t=1669553759600'
     response = requests.get(url=url, headers=headers).text.replace('\\','').replace('/*<!-- fetch-stream -->*/','')
     data=re.findall('window.pageInfo = window.videoInfo =(.*?)</script>',response)[0]
-    print(data)
+    # print(data)
     m3u8_info=eval(re.findall('adaptationSet\":(.*?)\}\",\"ksPlayJsonHevc',data)[0])[0]['representation']
     title=re.findall('title\":\"(.*?)\",.*?',data)[1]
     list_url=[]
@@ -74,7 +74,6 @@ def video_info(vid):
     index=input('请输入要下载的清晰度：')
     iurl=list_url[int(index)-1]
     os.system(f'yt-dlp "{iurl}" -o "{title}.mp4"')
-    print(m3u8_info)
 def search(key):
     type_dict=[('video','video-list'),('bgm','bangumi-list')]
     types=input('请选择类型(1.视频,2.番剧)：')
