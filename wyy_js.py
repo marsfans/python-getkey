@@ -193,10 +193,13 @@ for song in songs:
         play_url=data['data'][0]['url']
         types=data['data'][0]['type']
         lyric=get_lyrics(song_id)['lrc']['lyric']
-        # print(lyric)
-        if os.path.exists(f'{singer_name}-{song_name}.{types}')!=True:
-            download(play_url,f'{singer_name}-{song_name}',types)
-            tags(song_name,singer_name,types,album=album_name,pic=picurl,lrc=lyric,commot=album[0],year=album[1],company=album[2],tracks=album[3],track=track)
+        if play_url==None:
+            print('这是付费歌曲或无版权')
+            continue
+        else:
+            if os.path.exists(f'{singer_name}-{song_name}.{types}')!=True:
+                download(play_url,f'{singer_name}-{song_name}',types)
+                tags(song_name,singer_name,types,album=album_name,pic=picurl,lrc=lyric,commot=album[0],year=album[1],company=album[2],tracks=album[3],track=track)
     else:
         continue
 js.Close()
