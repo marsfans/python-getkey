@@ -187,12 +187,11 @@ class QQ_Music:
 		                  "param": {"vids": [vid], "request_type": 10003, "addrtype": 3, "format": 264}}}
 		return requests.post(url='https://u.y.qq.com/cgi-bin/musicu.fcg', data=json.dumps(data), timeout=1,
 		                     headers=self._headers).json()
-
 	def get_song_url_v2(self, song_mid, media_id, quality):
 		headers={
 			'referer': 'https://y.qq.com/',
 			'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36',
-			'cookie': 'RK=d1RgrgFqd1; ptcz=c9b1bb9443bd02beff83dc063666f45d3a25a2d947d5d86eb422791b58e0fbb5; tvfe_boss_uuid=f8a0141df7fe41a1; pgv_pvid=1622546043017045; o_cookie=2036692981; iip=0; ts_uid=9808542750; eas_sid=Q1S6m2c8l3F7V6T7b4A4J068Y1; fqm_pvqid=661875b6-1b40-4e8f-9429-9e5e6008d51f; tmeLoginType=2; euin=owni7wCqowEFov**; pac_uid=1_2036692981; ptui_loginuin=2036692981; ts_refer=link.csdn.net/; fqm_sessionid=08a1a12f-4666-483d-9e86-e57db30fa4ba; pgv_info=ssid=s8804114750; ts_last=y.qq.com/; _qpsvr_localtk=0.7058064598166225; login_type=1; wxopenid=; qqmusic_key=Q_H_L_5n_8b1GTitaW0O8OmpviYWSKGt14qsvRnG7NJGrhUQ6t45bGSZb7MlA; psrf_qqrefresh_token=CB43BE4B66E349EA967B4D6C45F4744F; psrf_access_token_expiresAt=1667628158; qm_keyst=Q_H_L_5n_8b1GTitaW0O8OmpviYWSKGt14qsvRnG7NJGrhUQ6t45bGSZb7MlA; qm_keyst=Q_H_L_5n_8b1GTitaW0O8OmpviYWSKGt14qsvRnG7NJGrhUQ6t45bGSZb7MlA; wxunionid=; psrf_qqopenid=71DB52EE65876095A7BF12E2F2E4818C; uin=2036692981; psrf_musickey_createtime=1659852158; wxrefresh_token=; psrf_qqunionid=F3B148694B5AFFCF5130F72F73E64A4C; psrf_qqaccess_token=96F76BB5A6C92959FD7BA2F5A09EFCEC',
+			'cookie': 'iip=0; pgv_pvid=7997505848; fqm_pvqid=c913a4f5-2ed0-4373-9f95-13b052ffc71f; ts_uid=5097573875; RK=50UgqiFRb1; ptcz=09bfaf03176606310db6a6a551590a161ee1ffbce45a26faee680dafa754ef09; o_cookie=2036692981; pac_uid=1_2036692981; tvfe_boss_uuid=474d49042fb9075e; ptui_loginuin=2036692981; ts_refer=music.qq.com/; euin=owni7wCqowEFov**; tmeLoginType=2; fqm_sessionid=d76494a9-e07e-4ffe-9e78-cfff2dbae0b0; pgv_info=ssid=s5132914789; ts_last=y.qq.com/; _qpsvr_localtk=0.3917359713412387; login_type=1; uin=2036692981; psrf_access_token_expiresAt=1684042013; psrf_qqaccess_token=9400D4B26DE4CF6A2133E2D17795AA78; psrf_musickey_createtime=1676266013; qqmusic_key=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA; qm_keyst=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA; psrf_qqopenid=71DB52EE65876095A7BF12E2F2E4818C; wxopenid=; psrf_qqunionid=F3B148694B5AFFCF5130F72F73E64A4C; wxunionid=; wxrefresh_token=; psrf_qqrefresh_token=B347F3580BC3E003C8FF7671419326D3; qm_keyst=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA',
 		}
 		switcher={'F000': 'flac','A000': 'ape','M800': 'mp3','C600': 'm4a','M500': 'mp3'}
 		uin = ''.join(random.sample('1234567890', 10))
@@ -241,13 +240,11 @@ class QQ_Music:
 		if midurlinfo and midurlinfo[0]['purl']:
 		    return 'http://isure.stream.qqmusic.qq.com/{}'.format(midurlinfo[0]['purl'])
 		return ''
-
 	@property
 	def headers(self):
 		return self._headers
 
-
 # QQM = QQ_Music()
-# # vid = '你的名字'
-# data = QQM.get_song_url_v2('004a8pzf0b202W','000Ed7zN3cp2ua','1')
+# vid = '你的名字'
+# data = QQM.search_music(vid,12)
 # print(data)
