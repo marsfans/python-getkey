@@ -3,6 +3,7 @@ from tqdm import tqdm
 import time
 import os
 import math
+from downloads import downloads
 from prettytable import PrettyTable
 from kw_dl import KuWo
 from mutagen.mp3 import MP3
@@ -138,15 +139,15 @@ def album_info(rid,albumid):
 	
 	return i,desc,date,tracks
 
-def downloads(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,track=None,tracks=None,dir1=None):
+def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,track=None,tracks=None,dir1=None):
 	if dir1!=None:
 		if os.path.isdir(dir1)==True:
 			pass
 		else:
 			os.mkdir(dir1)
-		all_name=dir1+'/'+singer_name+'-'+song_name
+		all_name=f'{dir1}/{singer_name}-{song_name}'
 	else:
-		all_name=singer_name+'-'+song_name
+		all_name=f'{singer_name}-{song_name}'
 	if tys=='1' or tys=='2' or tys=='3' or tys=='4' or tys=='5':
 		brs={'1':'128kmp3','2':'192kmp3','3':'224kmp3','4':'256kmp3','5':'320kmp3'}
 		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br='+brs[tys]	
@@ -156,21 +157,21 @@ def downloads(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tr
 		if os.path.exists(all_name+'.mp3')==True:
 			pass
 		else:
-			down(play_url,all_name+'.mp3')
+			downloads(play_url,all_name,'mp3')
 		tags(song_name,singer_name,album,'mp3',pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
 	elif tys=='6':
 		ape=KuWo('1000kape',str(rid))
 		if ape=='':
 			pass
 		else:
-			down(ape,all_name+'.ape')
+			downloads(ape,all_name,'ape')
 			tags(song_name, singer_name, album,'ape', pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
 	elif tys=='7':
 		flac=KuWo('2000kflac',str(rid))
 		if flac=='':
 			pass
 		else:
-			down(flac,all_name+'.flac')
+			downloads(flac,all_name,'flac')
 			tags(song_name, singer_name, album,'flac', pic=pic,lrc=lrc,date=date,desc=desc,track=track,tracks=tracks,all_name=all_name)
 	elif tys=='quit':
 		exit()
@@ -214,7 +215,7 @@ def songs(url):
 		print(singer_name+'\t'+song_name+'\t'+album)
 		#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
 		tys=input('请输入要下载的音质(1.128k;2.192k;3.224k;4.256k;5.320k;6.ape;7.flac;quit为退)：')
-		downloads(tys,rid,song_name,singer_name,album,pic,lrc,date=info[2],desc=info[1],track=info[0],tracks=info[3])
+		download(tys,rid,song_name,singer_name,album,pic,lrc,date=info[2],desc=info[1],track=info[0],tracks=info[3])
 
 def album(url):
 	json=requests.get(url,headers=headers).json()
@@ -260,7 +261,7 @@ def album(url):
 		print(rid)
 		print(singer_name+'\t'+song_name+'\t'+album)
 		#f'http://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br=320kmp3'
-		downloads(tys,rid,song_name,singer_name,album,pic,lrc,date=date,desc=desc,track=data+1,tracks=tracks)
+		download(tys,rid,song_name,singer_name,album,pic,lrc,date=date,desc=desc,track=data+1,tracks=tracks)
 
 def playlist(url):
 	json=requests.get(url,headers=headers).json()
@@ -306,7 +307,7 @@ def playlist(url):
 				t=time.strftime('%M:%S',time.gmtime(float(times)))
 				lrc+='['+str(t)+'.'+str(mc)[0:2]+']'+text+'\n'
 		info=album_info(rid,albumid)
-		downloads(tys,rid,name,artist,album,albumpic,lrc,date=releaseDate,desc=info[1],track=track,tracks=info[3],dir1=playlist_name)
+		download(tys,rid,name,artist,album,albumpic,lrc,date=releaseDate,desc=info[1],track=track,tracks=info[3],dir1=playlist_name)
 
 def mv(url):
 	mv_info=requests.get(url,headers=headers).json()
@@ -327,7 +328,7 @@ def mv(url):
 	mv_data=requests.get(mvurl,headers=headers1).json()
 	play_url=mv_data['data']['url']
 	mvname=mv_data['data']['name']
-	down(play_url,mvname+'.mp4')
+	downloads(play_url,mvname,'mp4')
 
 		
 keys=input('选择类型(1.单曲;2.专辑;3.歌单;4.mv)：')
