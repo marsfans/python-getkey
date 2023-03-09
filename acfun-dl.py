@@ -30,7 +30,7 @@ def bangumi(vid):
     print(table)
     index=input('请输入要下载的清晰度：')
     iurl=list_url[int(index)-1]
-    os.system(f'yt-dlp "{iurl}" -o "{showTitle}.mp4"')
+    os.system(f'vsd save "{iurl}" -o "{showTitle}.mp4"')
     # m3u8_url=re.findall('backupUrl(.*?)\"]',response)[0].replace('"','').split('\\')[-4]
     # title=re.findall('"title":"(.*?)"',response)
 
@@ -73,7 +73,7 @@ def video_info(vid):
     print(table)
     index=input('请输入要下载的清晰度：')
     iurl=list_url[int(index)-1]
-    os.system(f'yt-dlp "{iurl}" -o "{title}.mp4"')
+    os.system(f'vsd save "{iurl}" -o "{title}.mp4"')
 def search(key):
     type_dict=[('video','video-list'),('bgm','bangumi-list')]
     types=input('请选择类型(1.视频,2.番剧)：')
