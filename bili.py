@@ -5,11 +5,13 @@ import os
 import re
 import time
 from prettytable import PrettyTable
+from pathlib import Path
+from rich.progress import Progress, BarColumn, DownloadColumn, TransferSpeedColumn, TimeRemainingColumn
 
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36",
     "referer": "https://www.bilibili.com/",
-    "cookie":"rpdid=|(u|kYmJJ|~R0J'uYukYlJRR|; buvid3=6E9BFCFA-45ED-7C0C-3330-03C109E6CBCF06043infoc; LIVE_BUVID=AUTO5516131728999233; CURRENT_QUALITY=80; video_page_version=v_old_home; i-wanna-go-back=-1; b_ut=5; buvid4=81F94D28-9929-B658-AC73-438DFE8E613C72199-022012922-cABoSJjJ1wPAC7s5+pG6x70wNWlskcVXxxkLLiPylNSI/hYX/m10uA==; CURRENT_BLACKGAP=0; fingerprint=bb8d87bec5146a6e4de13784e32cfd5d; buvid_fp_plain=undefined; buvid_fp=8003102286aec71b5997783862f643f5; DedeUserID=479407188; DedeUserID__ckMd5=c280ccc9b3c93d50; nostalgia_conf=-1; hit-dyn-v2=1; blackside_state=0; PVID=1; is-2022-channel=1; _uuid=E9B48C710-4104B-51BA-EA15-3C71C10971A4A98738infoc; bp_article_offset_479407188=692723305104277500; CURRENT_FNVAL=4048; SESSDATA=bcfe2b4c,1676933683,7ee0f*81; bili_jct=6b3616f52126ef74601497d762e0491b; sid=745nv29x; bp_video_offset_479407188=697998173606510600"
+    "cookie":"LIVE_BUVID=AUTO7815847958442770; i-wanna-go-back=-1; CURRENT_BLACKGAP=0; _uuid=C7BD2C27-58D1-ECE8-77D3-515EC2312BA640379infoc; buvid_fp=7984e2cf4b718988e6469d044c3386aa; buvid4=E32643E0-27E6-7C21-976F-D4A95860D12442955-022052514-TJ8DIxZSprceZQNo2fyyCQ%3D%3D; nostalgia_conf=-1; blackside_state=0; buvid3=A0F1199F-B73C-B019-E4C2-E9AE394BDE9D61422infoc; b_nut=1677888261; rpdid=0zbfVGjzPo|10VW4oob|2pM|3w1PyfN5; b_ut=7; header_theme_version=CLOSE; home_feed_column=5; PVID=2; CURRENT_FNVAL=4048; innersign=0; b_lsid=D8EEEF48_186C4F9C48B; SESSDATA=859ceb95%2C1693894274%2C55344%2A31; bili_jct=eb1a5aee5509e7564b7c3e928d9421aa; DedeUserID=479407188; DedeUserID__ckMd5=c280ccc9b3c93d50; sid=6ckvo0fi; CURRENT_QUALITY=80"
 }
 headers1 = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36"
@@ -56,16 +58,38 @@ def download(title, author,format, url):
     f.close()
 
 def video_download(title, url,j):
-    r = requests.get(url, headers=headers)
-    pbar = tqdm(total=int(r.headers.get('Content-Length')), unit='B', unit_scale=True, desc=title+j)
-    with(open(title +'['+j+ '].m4s', 'wb')) as f:
-        # f.write(url.content)
-        for chunk in r.iter_content(chunk_size=1024):
-            if chunk:
-                f.write(chunk)
-                f.flush()
-                pbar.update(1024)
-    pbar.close()
+    # r = requests.get(url, headers=headers)
+    # pbar = tqdm(total=int(r.headers.get('Content-Length')), unit='B', unit_scale=True, desc=title+j)
+    # with(open(title +'['+j+ '].m4s', 'wb')) as f:
+    #     # f.write(url.content)
+    #     for chunk in r.iter_content(chunk_size=1024):
+    #         if chunk:
+    #             f.write(chunk)
+    #             f.flush()
+    #             pbar.update(1024)
+    # pbar.close()
+    # f.close()
+    response = requests.get(url, headers=headers,stream=True)
+    file_size = int(response.headers.get('content-length', 0))
+
+    progress = Progress(
+        BarColumn(),
+        DownloadColumn(),
+        TransferSpeedColumn(),
+        TimeRemainingColumn()
+    )
+
+    file_path = Path(f"{title}[{j}].m4s")
+    if file_path.exists():
+        print(f"Error: File already exists: {title}")
+        exit(1)
+
+    with open(f"{title}[{j}].m4s", 'wb') as f:
+        with progress:
+            task = progress.add_task(f"{title}[{j}].m4s", total=file_size)
+            for data in response.iter_content(chunk_size=1024):
+                f.write(data)
+                progress.update(task, advance=len(data))
     f.close()
 
 def audio():
@@ -123,6 +147,7 @@ def geturl(bvid,cid,title,author=None,pic=None,desc=None):
         av_list=av.split('+')
         for j in av_list:
             video_download(title.replace(' ', ''), avs[int(j)-1]['baseUrl'], j)
+            # downloads(avs[int(j)-1]['baseUrl'], f"{title.replace(' ', '')}[{j}]", "m4s")
         os.system(f"ffmpeg -i {title.replace(' ', '')}[{av_list[0]}].m4s -i {title.replace(' ', '')}[{av_list[1]}].m4s -vcodec copy -acodec copy {title.replace(' ', '_')}.mp4")
         os.rename(title.replace(' ', '_') + '.mp4', title.replace('_', ' ') + '.mp4')
         os.remove(f"{title.replace(' ', '')}[{av_list[0]}].m4s")
@@ -193,11 +218,14 @@ def media_ft(ep,atitle,s):
             print(all_name)
             if os.path.isfile(all_name):
                 continue
-            urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
+            # urls=f'http://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
+            urls=f'https://api.bilibili.com/pgc/player/web/playurl?support_multi_audio=true&bvid={bvid}&cid={cid}&qn=80&fnver=0&fnval=4048&fourk=1'
             av_list=[]
             r=requests.get(urls,headers=headers).json()
-            v_play=r['data']['dash']['video'][1]['baseUrl']
-            a_play=r['data']['dash']['audio'][0]['baseUrl']
+            # v_play=r['data']['dash']['video'][1]['baseUrl']
+            # a_play=r['data']['dash']['audio'][0]['baseUrl']
+            v_play=r['result']['dash']['video'][2]['baseUrl']
+            a_play=r['result']['dash']['audio'][2]['baseUrl']
             av_list.append(v_play)
             av_list.append(a_play)
             for j in range(len(av_list)):
