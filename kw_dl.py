@@ -202,10 +202,11 @@ class kwDES:
 def KuWo(formats,rid):
     url = "http://nmobi.kuwo.cn/mobi.s?f=kuwo&q="
     #musicurl.split("/")[-1]
-    params = kwDES().encrypt(str("type=convert_url2&br="+formats+"&format=mp3|aac&sig=0&rid=" + rid).encode())
+    params = kwDES().encrypt(str(f'type=convert_url2&br={formats}&format=mp3|aac&sig=0&rid={rid}').encode())
     res = requests.get(url + params).text
+    formats=re.findall('format=(.*?)\r',res)[0]
     url1=re.findall('\nurl=(.*?)\r',res)[0]
-    return url1
+    return {'formats':formats,'url':url1}
 
-#print(KuWo('2000kflac',str(118980)))
+# print(KuWo('2000kflac',str(55772066)))
 

@@ -150,29 +150,40 @@ def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tra
 		all_name=f'{singer_name}-{song_name}'
 	if tys=='1' or tys=='2' or tys=='3' or tys=='4' or tys=='5':
 		brs={'1':'128kmp3','2':'192kmp3','3':'224kmp3','4':'256kmp3','5':'320kmp3'}
-		music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid='+str(rid)+'&br='+brs[tys]	
-		play_url=requests.get(music_info_url,headers=headers1).text
-		#music_json=requests.get(music_info_url,headers=headers).json()
-		#play_url=music_json['data']['url']
-		if os.path.exists(all_name+'.mp3')==True:
+		# music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid={rid}&br={brs[tys]}'
+		# music_info_url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url3&format=mp3&response=url&rid={rid}&br={brs[tys]}'
+		# music_info_url=f'https://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=convert_url3&br={brs[tys]}'		
+		# play_url=requests.get(music_info_url,headers=headers1).json()
+		# print(play_url)
+		# play_url=play_url['url']
+		# music_json=requests.get(music_info_url,headers=headers).json()
+		# play_url=play_url['data']['url']
+		play_info=KuWo(brs[tys],str(rid))
+		play_url=play_info['url']
+		play_formats=play_info['formats']
+		if os.path.exists(all_name+'.'+play_formats)==True:
 			pass
 		else:
-			downloads(play_url,all_name,'mp3')
-		tags(song_name,singer_name,album,'mp3',pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
+			downloads(play_url,all_name,play_formats)
+		tags(song_name,singer_name,album,play_formats,pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
 	elif tys=='6':
-		ape=KuWo('1000kape',str(rid))
+		ape_info=KuWo('1000kape',str(rid))
+		ape=ape_info['url']
+		play_formats=ape_info['formats']
 		if ape=='':
 			pass
 		else:
-			downloads(ape,all_name,'ape')
-			tags(song_name, singer_name, album,'ape', pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
+			downloads(ape,all_name,play_formats)
+			tags(song_name, singer_name, album,play_formats, pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
 	elif tys=='7':
-		flac=KuWo('2000kflac',str(rid))
+		flac_info=KuWo('2000kflac',str(rid))
+		flac=flac_info['url']
+		play_formats=flac_info['formats']
 		if flac=='':
 			pass
 		else:
-			downloads(flac,all_name,'flac')
-			tags(song_name, singer_name, album,'flac', pic=pic,lrc=lrc,date=date,desc=desc,track=track,tracks=tracks,all_name=all_name)
+			downloads(flac,all_name,play_formats)
+			tags(song_name, singer_name, album,play_formats, pic=pic,lrc=lrc,date=date,desc=desc,track=track,tracks=tracks,all_name=all_name)
 	elif tys=='quit':
 		exit()
 	else:
