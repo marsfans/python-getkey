@@ -9,52 +9,80 @@ import execjs
 from mutagen.id3 import ID3, APIC, TPE2, TALB, TYER, TIT2, TPE1, USLT, TRCK,WCOP
 from mutagen.flac import FLAC,Picture
 from cloudmusic import sessions
+from downloads import downloads
 
 headers = {
     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
     'cookie': '_iuqxldmzr_=32; _ntes_nnid=e69166398794f8c2be62ef4c7886f502,1632882160657; _ntes_nuid=e69166398794f8c2be62ef4c7886f502; NMTID=00O5U4d9punEEMGMEulii9mgB5UGewAAAF8L1x1EA; WEVNSM=1.0.0; WNMCID=sjxtdf.1632882164899.01.0; WM_TID=vQJMD%2FNlM49BAQEERQMq5Vj%2BMvCVvwza; vinfo_n_f_l_n3=0f3ac9213e775518.1.0.1638438181959.0.1638438285874; __csrf=1e171e138996b5f927495b5c102d853e; MUSIC_U=a4bd053dc4b6d23adc225a299b606433200bcd2947bdd3d76cdf3271bda433b1993166e004087dd3d78b6050a17a35e705925a4e6992f61dfe3f0151024f9e31; ntes_kaola_ad=1; JSESSIONID-WYYY=Oo02kAw%5Cm1YZnPU0zQMb6aP6aerswNHolCMjDmBblAscBhG5WCp8jDrzKdXQX%2FH70sx%2FBn2%5C8SKIyzpOYweu5zOec3TqvVy8I%2FPqQRbW87psYmP%5CjnZh2%2FyKR66xTjOR5FVA4Mqd3SaUQ%5CiZrPTQJ%5CCMTPNUgivIDCJBeqiGeCjgHqqo%3A1640998777693; WM_NI=oPbg%2BG7epeyYiLR9660XHtKV6qWNnDRfbwDDueXEKXqBymV6JsEOXtajp3Evg3R2ucvmj6c9vpVz9kaj%2BkrVnMPMYQSow9M7bkMyLCgS8u0olHNhgjTinHqBEU6%2B0pGGRTM%3D; WM_NIKE=9ca17ae2e6ffcda170e2e6eea8ec48a7bcfcb0f2649aeb8ba6d55b838f8a84f425839681b3d039b5bef8a8d22af0fea7c3b92aad90ae88aa4df5bbc086fc53ab949edab53ef4888895ca5ef6af99afed5092baae98c750b7bb98a6ca54b39eb78ed53e8aad8bb0db80a3b6c0d4c87ea5ed9ed3f869b6b3a6d7e233b6b09a9bbc61a3b6e58cf15eae93a0aedc5b91b1b9dad03da2b5839acf49a58df896b365b0988289e66298b7a2a9f44a878bfaccb37c85999eb5d037e2a3; playerid=34659370'
 }
-def download(id1, name,br="standard"):
+
+
+def getMusicUrl(id=''):
+    u = 'http://music.fy6b.com/index/mp3orflac'
+    d = f'type=netease&id={id}&option=flac'
+    # {
+    # 	"url": "http:\/\/m704.music.126.net\/20230305234939\/ccfe8832df4e3431dbe25dfea1118f1e\/jdymusic\/obj\/wo3DlMOGwrbDjj7DisKw\/22975550396\/2dbf\/d87f\/e6f2\/11dac549d861ba74f1d599d2f4f45cea.flac?authSecret=00000186b25ff97815c80aaba23719fb",
+    # 	"size": 3278433,
+    # 	"br": 512.575
+    # }
+    # r = self.httpw(u, 1, d.encode('utf-8'), {
+    #     "Content-Type": "application/x-www-form-urlencoded",
+    #     "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; MI 5s Build/OPM1.171019.018)"
+    # })
+    android_headers={
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; MI 5s Build/OPM1.171019.018)"
+    }
+    r=requests.post(f'{u}',data=d.encode('utf-8'),headers=android_headers)
+    r = r.json()
+    return r
+def download(id1, name,br='standard'):
     # url1 = 'https://music.163.com/song/media/outer/url?id=' + str(id1) + '.mp3'
     # url2 = requests.get(url1, headers=headers)
     # url=f'http://cloud-music.pl-fe.cn/song/url?id={id1}&br={br}'
     try:
         api = sessions.api.Api()
-        url2 = api.get_song_url(dict(ID=[id1], level=br))['data'][0]['url']
+        if br=='lossless':
+            url2 = getMusicUrl(id1)['url']
+        else:
+            url2 = api.get_song_url(dict(ID=[id1], level=br))['data'][0]['url']
+        # print(url2)
         if 'flac' in url2:
             formats='flac'
         elif 'm4a' in url2 :
             formats='m4a'
         else:
             formats='mp3'
-        r=requests.get(url2,headers=headers,stream=True)
-        pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
-        with open(name+'.'+formats,'wb') as f:
-            #f.write(url.content)
-            for chunk in r.iter_content(chunk_size=1024):
-                if chunk:
-                    f.write(chunk)
-                    f.flush()
-                    pbar.update(1024)
-        pbar.close()
-        f.close()
+        # r=requests.get(url2,headers=headers,stream=True)
+        # pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
+        # with open(name+'.'+formats,'wb') as f:
+        #     #f.write(url.content)
+        #     for chunk in r.iter_content(chunk_size=1024):
+        #         if chunk:
+        #             f.write(chunk)
+        #             f.flush()
+        #             pbar.update(1024)
+        # pbar.close()
+        # f.close()
+        if url2 != None:
+            downloads(url2,name,formats)
     except requests.exceptions.MissingSchema:
         pass
     return formats
 
 def vdieo_download(url, name, formats):
-    r=requests.get(url,headers=headers,stream=True)
-    pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
-    with open(name+'.'+formats,'wb') as f:
-        #f.write(url.content)
-        for chunk in r.iter_content(chunk_size=1024):
-            if chunk:
-                f.write(chunk)
-                f.flush()
-                pbar.update(1024)
-    pbar.close()
-    f.close()
-
+    # r=requests.get(url,headers=headers,stream=True)
+    # pbar=tqdm(total=int(r.headers.get('Content-Length')),unit='B',unit_scale=True,desc=name+'.'+formats)
+    # with open(name+'.'+formats,'wb') as f:
+    #     #f.write(url.content)
+    #     for chunk in r.iter_content(chunk_size=1024):
+    #         if chunk:
+    #             f.write(chunk)
+    #             f.flush()
+    #             pbar.update(1024)
+    # pbar.close()
+    # f.close()
+    downloads(url,name,formats)
 
 def tags(title, artist, formats, ablum=None,pic=None, lrc=None, year=None, track=None, commot=None,company=None,album_dir=None,tracks=None):
     if album_dir!=None:    

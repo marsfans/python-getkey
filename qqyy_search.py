@@ -14,7 +14,7 @@ api=QQ_Music()
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', 
     'referer': 'https://y.qq.com/',
-    'cookie': 'iip=0; pgv_pvid=7997505848; fqm_pvqid=c913a4f5-2ed0-4373-9f95-13b052ffc71f; ts_uid=5097573875; RK=50UgqiFRb1; ptcz=09bfaf03176606310db6a6a551590a161ee1ffbce45a26faee680dafa754ef09; o_cookie=2036692981; pac_uid=1_2036692981; tvfe_boss_uuid=474d49042fb9075e; ptui_loginuin=2036692981; ts_refer=music.qq.com/; euin=owni7wCqowEFov**; tmeLoginType=2; fqm_sessionid=d76494a9-e07e-4ffe-9e78-cfff2dbae0b0; pgv_info=ssid=s5132914789; ts_last=y.qq.com/; _qpsvr_localtk=0.3917359713412387; login_type=1; uin=2036692981; psrf_access_token_expiresAt=1684042013; psrf_qqaccess_token=9400D4B26DE4CF6A2133E2D17795AA78; psrf_musickey_createtime=1676266013; qqmusic_key=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA; qm_keyst=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA; psrf_qqopenid=71DB52EE65876095A7BF12E2F2E4818C; wxopenid=; psrf_qqunionid=F3B148694B5AFFCF5130F72F73E64A4C; wxunionid=; wxrefresh_token=; psrf_qqrefresh_token=B347F3580BC3E003C8FF7671419326D3; qm_keyst=Q_H_L_5Vt2k49603o2HGHmkKkRWVGn7ztrAwednP_3Jm27LI06dO72emHkexA',
+    'cookie': 'pgv_pvi=4494215168; RK=jSDpnzsjc0; ptcz=c30876d675c93284c369a93ebaee31709ce5286fdd5a9b2a5f90ea7dd9b70235; pgv_pvid=183073198; tvfe_boss_uuid=13ad967377ae1463; o_cookie=212420081; sensorsdata2015jssdkcross=%7B%22distinct_id%22%3A%221808cd30f3d378-0591f1d019d8878-594f2612-2073600-1808cd30f3e8a0%22%2C%22first_id%22%3A%22%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E8%87%AA%E7%84%B6%E6%90%9C%E7%B4%A2%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC%22%2C%22%24latest_referrer%22%3A%22https%3A%2F%2Fwww.baidu.com%2Flink%22%7D%2C%22%24device_id%22%3A%221808cd30f3d378-0591f1d019d8878-594f2612-2073600-1808cd30f3e8a0%22%7D; fqm_pvqid=eb74067b-7adb-4304-b0bd-80d93fc120bb; ts_uid=9733827148; fqm_sessionid=3da3956d-ff12-4eb4-8cba-f53e995bd528; pgv_info=ssid=s8452067980; ts_last=y.qq.com/; _qpsvr_localtk=0.9703081329624672; login_type=1; psrf_access_token_expiresAt=1686625886; wxopenid=; qqmusic_key=Q_H_L_5SVVQThoS9gDtRu8oeqWNDBkTz1YQt6u4OWejiVHr8wfjnLrsfEO34w; psrf_qqopenid=71DB52EE65876095A7BF12E2F2E4818C; psrf_qqaccess_token=9400D4B26DE4CF6A2133E2D17795AA78; qm_keyst=Q_H_L_5SVVQThoS9gDtRu8oeqWNDBkTz1YQt6u4OWejiVHr8wfjnLrsfEO34w; tmeLoginType=2; psrf_musickey_createtime=1678849886; euin=owni7wCqowEFov**; uin=2036692981; psrf_qqrefresh_token=B347F3580BC3E003C8FF7671419326D3; wxrefresh_token=; qm_keyst=Q_H_L_5SVVQThoS9gDtRu8oeqWNDBkTz1YQt6u4OWejiVHr8wfjnLrsfEO34w; wxunionid=; psrf_qqunionid=F3B148694B5AFFCF5130F72F73E64A4C',
 }
 
 def tags(song_name,artist=None,album=None,pic=None,lrc=None,desc=None,date=None,track=None,tracks=None,formats=None):
@@ -164,7 +164,8 @@ def songs(keyword):
             else:
                 # play_url='http://ws.stream.qqmusic.qq.com/'+purl
                 #print(purl+'\n'+play_url)
-                wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+                # wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+                downloads(purl,f'{artist}-{song_name}',formats[types])
                 print('\n')
                 tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
         elif types=='6':
@@ -173,7 +174,8 @@ def songs(keyword):
                 print('这首歌是付费歌曲')
                 continue
             else:
-                wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+                # wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+                downloads(purl, f'{artist}-{song_name}', formats[types])
                 print('\n')
                 tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
         else:
