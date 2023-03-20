@@ -1223,3 +1223,20 @@ function album_info(music_id) {
     var bKf4j=asrsea(JSON.stringify(d),e,f,g);
     return bKf4j
 }
+
+function playlist_info(playlist_id) {
+    var d={"id":playlist_id,"n":1000,"csrf_token":"c03cd4c58e98eec2839f8317c55e43c3"}
+    var e="010001";
+    var f="00e0b509f6259df8642dbc35662901477df22677ec152b5ff68ace615bb7b725152b3ab17a876aea8a5aa76d2e417629ec4ee341f56135fccf695280104e0312ecbda92557c93870114af6c9d05c4f7f0c3685b7a46bee255932575cce10b424d813cfe4875d3e82047b97ddef52741d546b8e289dc6935b3ece0462db0a22b8e7";
+    var g="0CoJUm6Qyw8W8jud";
+    var bKf4j=asrsea(JSON.stringify(d),e,f,g);
+    return bKf4j
+}
+function dj_info(dj_id) {
+    var d={"radioId":dj_id,"limit":30,"offset":0,"asc":1,"csrf_token":"c03cd4c58e98eec2839f8317c55e43c3"}
+    var e="010001";
+    var f="00e0b509f6259df8642dbc35662901477df22677ec152b5ff68ace615bb7b725152b3ab17a876aea8a5aa76d2e417629ec4ee341f56135fccf695280104e0312ecbda92557c93870114af6c9d05c4f7f0c3685b7a46bee255932575cce10b424d813cfe4875d3e82047b97ddef52741d546b8e289dc6935b3ece0462db0a22b8e7";
+    var g="0CoJUm6Qyw8W8jud";
+    var bKf4j=asrsea(JSON.stringify(d),e,f,g);
+    return bKf4j
+}

@@ -144,19 +144,42 @@ def album_info(mids):
     songs=album_json['songs']
     return desc,date,company,len(songs)
 
+def playlist_info(playlist_id):
+    url='https://music.163.com/weapi/v3/playlist/detail?csrf_token='
+    ctx = execjs.compile(js)
+    result = ctx.call('playlist_info', playlist_id)
+    data = {
+        'params': result['encText'],
+        'encSecKey': result['encSecKey']
+    }
+    playlist_json = requests.post(url, data=data, headers=headers).json()
+    return playlist_json
+
+def dj_info(dj_id):
+    url='https://music.163.com/weapi/dj/program/byradio'
+    ctx = execjs.compile(js)
+    result = ctx.call('dj_info', dj_id)
+    data = {
+        'params': result['encText'],
+        'encSecKey': result['encSecKey']
+    }
+    playlist_json = requests.post(url, data=data, headers=headers).json()
+    return playlist_json
+headers = {
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
+    'cookie': '_ga=GA1.1.489877899.1671965874; _ga_KMJJCFZDKF=GS1.1.1672536388.12.1.1672538055.0.0.0; blurlyricid=88626f40e95ec; __csrf=890b8af542bded5a537bcf04bd037d67; MUSIC_U=a4bd053dc4b6d23adc225a299b606433a79931934181519de280c57276f32ded993166e004087dd377b455bdec6809ce8b3acc30c1ccf252743a9169a5b3c2e71e8c7b6378397e7ca0d2166338885bd7; NMTID=00O81Y8tPcaWvu2TEceggqw7_fNxNAAAAGGSFJafg'
+}
 url1='https://music.163.com/weapi/cloudsearch/get/web?csrf_token=1e171e138996b5f927495b5c102d853e'
 js=open('wyy_js.js','r',encoding='utf-8').read()
 ctx=execjs.compile(js)
+print(dj_info("795678845"))
 result=ctx.call('main',input('请输入歌曲名:'))
 #print(result['encText']+'\n'+result['encSecKey'])
 data={
     'params': result['encText'],
     'encSecKey': result['encSecKey']
 }
-headers = {
-    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
-    'cookie': '_ga=GA1.1.489877899.1671965874; _ga_KMJJCFZDKF=GS1.1.1672536388.12.1.1672538055.0.0.0; blurlyricid=88626f40e95ec; __csrf=890b8af542bded5a537bcf04bd037d67; MUSIC_U=a4bd053dc4b6d23adc225a299b606433a79931934181519de280c57276f32ded993166e004087dd377b455bdec6809ce8b3acc30c1ccf252743a9169a5b3c2e71e8c7b6378397e7ca0d2166338885bd7; NMTID=00O81Y8tPcaWvu2TEceggqw7_fNxNAAAAGGSFJafg'
-}
+
 songs=requests.post(url1,data=data,headers=headers).json()['result']['songs']
 for song in songs:
     # print(song)
