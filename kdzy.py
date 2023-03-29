@@ -26,7 +26,13 @@ def song(url1):
         play_data=requests.get(downurl,headers=headers)
         play_datas=play_data.text[42:-2]
         json_data=json.loads(play_datas)
+        """
+        酷狗的api列表：
+        https://wwwapi.kugou.com/yy/index.php?r=play/getdata&callback=jQuery&hash={hash}&dfid=dfid&mid=mid&platid=4&album_id={a_id}
+        https://wwwapi.kugou.com/yy/index.php?r=play/getdata&callback=jQuery&hash={hash}&dfid=dfid&mid=mid
         
+        cookeie 'kg_mid=09fbe19da8563f6fd444a3657c4c71f6; kg_dfid=0hoWuV15LpJc3XeE0j46EoR1; Hm_lvt_aedee6983d4cfc62f509129360d6bb3d=1633592836'
+        """
         #data=json.loads(js,strict=False)
         #print(data)
         ty=input('请输入数字(1.128k;quit为退)：')
