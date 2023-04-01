@@ -16,7 +16,14 @@ PS:返回的json数据中，就有`歌词url` ,`播放url`,但都不是高清，
       - toneFlag：音质：LQ,HQ,SQ,3D,24Bit（音质的选择是根据API1来判断的）
       - resourceType:固定值2
 
-+ 歌曲详细页API1：https://m.music.migu.cn/migu/remoting/cms_detail_tag?cpid={版权id即copyrightId}
++ 歌曲详细页API：https://m.music.migu.cn/migu/remoting/cms_detail_tag?cpid={版权id即copyrightId}
+
++ 歌曲播放:https://app.c.nf.migu.cn/MIGUM2.0/strategy/listen-url/v2.2?netType=01&resourceType=E&songId=1002581818&toneFlag=ZQ
+    - 参数说明：
+        - songid:每一首歌的唯一版权号
+        - resourceType: 固定值 E
+        - toneFlag：音质：LQ,HQ,SQ,3D,ZQ
+  * 标注：header{channel:0146951}
 
 #### mobile端
 
