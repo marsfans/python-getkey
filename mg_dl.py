@@ -1,6 +1,7 @@
 import os 
 import requests
 import json
+import execjs
 import re
 import wget
 from mutagen.mp3 import MP3
@@ -14,14 +15,13 @@ headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36'}
 
 headers1={
-    'origin': 'https://music.migu.cn/v3/music/player/audio?from=migu',
     'referer': 'https://music.migu.cn/v3/music/player/audio?from=migu',
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36'
 }
 
 def album_info(mid,ablum_id):
     urls=f'https://music.migu.cn/v3/music/album/{ablum_id}?from=migu'
-    res=requests.get(urls,headers=headers1).text
+    res=requests.get(urls,headers=headers).text
     # print(res)
     date=re.findall("<div class=\"pub-date\">(.*?)</div>",res)[0].replace('<span>发行时间：</span>','')
     mids=re.findall('data-mid="(.*?)"',res)
@@ -30,13 +30,12 @@ def album_info(mid,ablum_id):
     desc=bs.find('div',class_='intro').get('title').replace('\u3000','')
     new_mids=list(set(mids))
     new_mids.sort(key=mids.index)
-    print(new_mids)
     for i in range(len(new_mids)):
         if mid==new_mids[i]:
             break
         else:
             pass
-    # i=i+1
+    i=i+1
     return date,i,len(new_mids),desc
 
 def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=None,tracks=None,desc=None):
@@ -68,8 +67,6 @@ def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=Non
             m['TRCK']=TRCK(encoding=3,text=str(track))
             m['TYER']=TYER(encoding=3,text=year)
             m['COMM']=COMM(encoding=3,desc=desc,text=desc)
-        else:
-            pass
         m.save()
     elif types == 'flac':
         m = FLAC(artist + '-' + song_name + '.' + types)
@@ -89,8 +86,6 @@ def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=Non
             m['tracknumber']=str(track)
             m['tracktotal']=str(tracks)
             m['description']=desc
-        else:
-            pass
         m.save()
     else:
         m = MP4(artist + '-' + song_name + '.' + types)
@@ -103,8 +98,6 @@ def tags(song_name, artist, album, types, lrc=None, pic=None,year=None,track=Non
             m['\xa9day']=year
             m['trkn']=[(track,tracks)]
             m['\xa9cmt']=desc
-        else:
-            pass
         imagedata = requests.get(pic).content
         m['covr']=[MP4Cover(imagedata,imageformat=MP4Cover.FORMAT_JPEG)]
         m.save()
@@ -137,23 +130,39 @@ def song_info(copyright):
         #print(ios_play+'\n'+android_play)
         urls.append(ios_play1)
         urls.append(android_play1)
-    if 'z3dCode' in data:
-        dic2=data['z3dCode']
-        ios_url2 = dic2['iosUrl']
-        ios_play2 = ios_url2.replace('ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
-        android_url2 = dic2['androidUrl']
-        android_play2 = android_url2.replace( 'ftp://218.200.160.122:21', 'https://freetyst.nf.migu.cn')
-        urls.append(android_play2)
-        urls.append(ios_play2)
     else:
         pass
     return urls
 
+def song_playv2(songid,quality):
+    headers['cookie']='cookie:WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1666579503294:ss=1666579481282'
+    headers['channel']='0146951'
+    headers['uid']='1234'
+    url='https://app.c.nf.migu.cn/MIGUM2.0/strategy/listen-url/v2.2?netType=01&resourceType=E&songId={songid}&toneFlag={quality}'
+    data=requests.get(url,headers=headers).json()
+    return data
+def song_playv3(songid,quality):
+    # headers['cookie']='cookie:WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1666579503294:ss=1666579481282'
+    # headers['channel']='0146951'
+    # headers['uid']='1234'
+    headers['cookie']='mg_uem_user_id_9fbe6599400e43a4a58700a822fd57f8=36081c10-3f20-4da0-b25b-3217e94aa316; cookieId=uCs6ViUvnHr7c2dj_mfEdQ7gV4S3jLv1647558979413; w8zbrxVeBDxhS=5RzPlAjruJSXbDrlQMSYfS1gMPB5tYWeBXlVlsvI0UUpznyLwSIOgxs47wCD0479OyCyfi4cmhXuMNGhrAkC76a; w8zbrxVeBDxhO=5wyuIy0h1Jy1KhZXM7NDdHlKq2_eK.CUrET1cWQqr4D2_u9lYbOTeBAlzxKyLrKbnjOBkmy6msGw2ywVkUHl03q; migu_cookie_id=3a69515d-2939-4139-8540-9a9a2381fba6-n41680398163411; migu_music_status=true; migu_music_uid=91210225557; migu_music_avatar=%252F%252Fcdnmusic.migu.cn%252Fv3%252Fstatic%252Fimg%252Fcommon%252Fheader%252Fdefault-avatar.png; migu_music_nickname=%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%94%A8%E6%88%B7; migu_music_level=0; migu_music_credit_level=3; migu_music_platinum=0; migu_music_msisdn=Sj10SSyv%2B5G5hcycCXupog%3D%3D; migu_music_email=; migu_music_passid=418570083274107609; migu_music_sid=s%3Aj92DvB1MZ1oSRgavg6AzQXTq8GQfp27Y.%2B6%2BFVuCpZ84D54eITG0p2cU9qafa9%2FVD9365b4MvSfQ; player_stop_open=0; playlist_adding=1; addplaylist_has=1; audioplayer_new=1; add_play_now=1; playlist_change=0; audioplayer_exist=1; WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1680402192337:ss=1680401521689; audioplayer_open=1'
+    headers['referer']='https://music.migu.cn/v3/music/player/audio?from=migu'
+    js=open('mg.js','r',encoding='utf-8').read()
+    ctx=execjs.compile(js)
+    result=ctx.call('mg_url',songid,quality)
+    print(result)
+    url=f"https://music.migu.cn/v3/api/music/audioPlayer/getPlayInfo?dataType=2&data={result['data']}&secKey={result['secKey']}"
+    data=requests.get(url,headers=headers).text
+    # js.close()
+    return data
+
+print(song_playv3(69990101336,4))
+# print(song_playv2())
 key=input('请输入歌名:')
 url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
 text=requests.get(url,headers=headers)
 dics=json.loads(text.text)
-# print(dics)
+#print(dics)
 a=1
 lists=dics['songResultData']['result']
 for i in range(len(lists)):
@@ -210,37 +219,34 @@ for i in range(len(lists)):
     # print(dic1)
     # print(urls)
 
-    print('1.LQ,2.PQ,3.HQ,4/5.(m4a/FLAC)SQ,6/7.(m4a/FLAC)ZQ,8/9(wav/m4a)Z3D,quit(退出)(这个只有'+str(len(urls))+'个格式)')
+    print('1.LQ,2.PQ,3.HQ,4.(m4a)SQ,5.(FLAC)SQ,6.(m4a)ZQ,7.(FLAC)ZQ,quit(退出)(这个只有'+str(len(urls))+'个格式)')
     ty=input('请输入数字：')
     if ty=='1' or ty=='2' or ty=='3':
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
             continue
         else:
             wget.download(urls[int(ty)-1],singer_name+'-'+name+'.mp3')
-            print("")
         tags(name,singer_name,album_name,'mp3',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-    elif ty=='4' or ty=='6' or ty=='9':
+    elif ty=='4' or ty=='6':
         if os.path.exists(singer_name + '-' + name + '.m4a') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
-            print("")
         tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
     elif ty=='5' or ty=='7':
         if os.path.exists(singer_name + '-' + name + '.flac') == True:
             continue
         else:
             wget.download(urls[int(ty)-1], singer_name + '-' + name + '.flac')
-            print("")
         tags(name,singer_name,album_name,'flac',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
-    elif ty=='8':
-        if os.path.exists(singer_name + '-' + name + '.wav') == True:
-            continue
-        else:
-            wget.download(urls[int(ty)-1], singer_name + '-' + name + '.wav')
-            print("")
-        tags(name,singer_name,album_name,'wav',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
     elif ty=='quit':
         break
     else:
         continue
+
+
+"""
+播放链接查询：
+https://app.c.nf.migu.cn/MIGUM2.0/strategy/listen-url/v2.2?netType=01&resourceType=E&songId=1002581817&toneFlag=ZQ
+
+"""
