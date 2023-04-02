@@ -9,6 +9,7 @@ from mutagen.flac import FLAC,Picture
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.id3 import ID3,TIT2,TPE1,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
 from bs4 import BeautifulSoup
+from downloads import downloads
 
 
 headers = {
@@ -138,25 +139,25 @@ def song_playv2(songid,quality):
     headers['cookie']='cookie:WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1666579503294:ss=1666579481282'
     headers['channel']='0146951'
     headers['uid']='1234'
-    url='https://app.c.nf.migu.cn/MIGUM2.0/strategy/listen-url/v2.2?netType=01&resourceType=E&songId={songid}&toneFlag={quality}'
+    url='https://app.c.nf.migu.cn/MIGUM2.0/strategy/listen-url/v2.2?netType=01&resourceType=E&songId={songid}&toneFlag=HQ'
     data=requests.get(url,headers=headers).json()
     return data
 def song_playv3(songid,quality):
-    # headers['cookie']='cookie:WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1666579503294:ss=1666579481282'
+    # headers['cookie']='WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1680412733449:ss=1680412672281'
     # headers['channel']='0146951'
     # headers['uid']='1234'
-    headers['cookie']='mg_uem_user_id_9fbe6599400e43a4a58700a822fd57f8=36081c10-3f20-4da0-b25b-3217e94aa316; cookieId=uCs6ViUvnHr7c2dj_mfEdQ7gV4S3jLv1647558979413; w8zbrxVeBDxhS=5RzPlAjruJSXbDrlQMSYfS1gMPB5tYWeBXlVlsvI0UUpznyLwSIOgxs47wCD0479OyCyfi4cmhXuMNGhrAkC76a; w8zbrxVeBDxhO=5wyuIy0h1Jy1KhZXM7NDdHlKq2_eK.CUrET1cWQqr4D2_u9lYbOTeBAlzxKyLrKbnjOBkmy6msGw2ywVkUHl03q; migu_cookie_id=3a69515d-2939-4139-8540-9a9a2381fba6-n41680398163411; migu_music_status=true; migu_music_uid=91210225557; migu_music_avatar=%252F%252Fcdnmusic.migu.cn%252Fv3%252Fstatic%252Fimg%252Fcommon%252Fheader%252Fdefault-avatar.png; migu_music_nickname=%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%94%A8%E6%88%B7; migu_music_level=0; migu_music_credit_level=3; migu_music_platinum=0; migu_music_msisdn=Sj10SSyv%2B5G5hcycCXupog%3D%3D; migu_music_email=; migu_music_passid=418570083274107609; migu_music_sid=s%3Aj92DvB1MZ1oSRgavg6AzQXTq8GQfp27Y.%2B6%2BFVuCpZ84D54eITG0p2cU9qafa9%2FVD9365b4MvSfQ; player_stop_open=0; playlist_adding=1; addplaylist_has=1; audioplayer_new=1; add_play_now=1; playlist_change=0; audioplayer_exist=1; WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1680402192337:ss=1680401521689; audioplayer_open=1'
+    headers['cookie']='mg_uem_user_id_9fbe6599400e43a4a58700a822fd57f8=36081c10-3f20-4da0-b25b-3217e94aa316; cookieId=uCs6ViUvnHr7c2dj_mfEdQ7gV4S3jLv1647558979413; w8zbrxVeBDxhS=5RzPlAjruJSXbDrlQMSYfS1gMPB5tYWeBXlVlsvI0UUpznyLwSIOgxs47wCD0479OyCyfi4cmhXuMNGhrAkC76a; w8zbrxVeBDxhO=5wyuIy0h1Jy1KhZXM7NDdHlKq2_eK.CUrET1cWQqr4D2_u9lYbOTeBAlzxKyLrKbnjOBkmy6msGw2ywVkUHl03q; migu_cookie_id=3a69515d-2939-4139-8540-9a9a2381fba6-n41680398163411; idmpauth=true@passport.migu.cn; migu_music_status=true; migu_music_uid=91210225557; migu_music_avatar=%252F%252Fcdnmusic.migu.cn%252Fv3%252Fstatic%252Fimg%252Fcommon%252Fheader%252Fdefault-avatar.png; migu_music_nickname=%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90%E7%94%A8%E6%88%B7; migu_music_level=0; migu_music_credit_level=3; migu_music_platinum=0; migu_music_msisdn=Sj10SSyv%2B5G5hcycCXupog%3D%3D; migu_music_email=; migu_music_passid=418570083274107609; migu_music_sid=s%3ANEk-WFTT9uAwLp3RxQztza3I6f_LZYzg.2EZOe7dn7FqvdLP3SZaiArAHNn0KDENyxC5JkricjZg; player_stop_open=0; playlist_adding=1; addplaylist_has=1; audioplayer_new=1; add_play_now=1; audioplayer_open=1; playlist_change=0; audioplayer_exist=1; WT_FPC=id=2d3e67255394a28270b1647558962799:lv=1680412733449:ss=1680412672281'
     headers['referer']='https://music.migu.cn/v3/music/player/audio?from=migu'
     js=open('mg.js','r',encoding='utf-8').read()
     ctx=execjs.compile(js)
     result=ctx.call('mg_url',songid,quality)
     print(result)
     url=f"https://music.migu.cn/v3/api/music/audioPlayer/getPlayInfo?dataType=2&data={result['data']}&secKey={result['secKey']}"
-    data=requests.get(url,headers=headers).text
+    data=requests.get(url,headers=headers).json()
     # js.close()
     return data
 
-# print(song_playv3(69990101336,4))
+# print(song_playv2('6008469Z0FR',2))
 # print(song_playv2())
 key=input('请输入歌名:')
 url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
@@ -225,19 +226,19 @@ for i in range(len(lists)):
         if os.path.exists(singer_name + '-' + name + '.mp3') == True:
             continue
         else:
-            wget.download(urls[int(ty)-1],singer_name+'-'+name+'.mp3')
+            downloads(urls[int(ty)-1],singer_name+'-'+name,'mp3')
         tags(name,singer_name,album_name,'mp3',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
     elif ty=='4' or ty=='6':
         if os.path.exists(singer_name + '-' + name + '.m4a') == True:
             continue
         else:
-            wget.download(urls[int(ty)-1], singer_name + '-' + name + '.m4a')
+            downloads(urls[int(ty)-1], singer_name + '-' + name , 'm4a')
         tags(name,singer_name,album_name,'m4a',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
     elif ty=='5' or ty=='7':
         if os.path.exists(singer_name + '-' + name + '.flac') == True:
             continue
         else:
-            wget.download(urls[int(ty)-1], singer_name + '-' + name + '.flac')
+            downloads(urls[int(ty)-1], singer_name + '-' + name , 'flac')
         tags(name,singer_name,album_name,'flac',lrc=lyric,pic=img,year=date[0],track=date[1],tracks=date[2],desc=date[3])
     elif ty=='quit':
         break
