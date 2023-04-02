@@ -156,7 +156,7 @@ def song_playv3(songid,quality):
     # js.close()
     return data
 
-print(song_playv3(69990101336,4))
+# print(song_playv3(69990101336,4))
 # print(song_playv2())
 key=input('请输入歌名:')
 url='https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?&ua=Android_migu&version=5.0.1&text='+key+'&pageNo=1&pageSize=10&searchSwitch={"song":1,"album":0,"singer":0,"tagSong":0,"mvSong":0,"songlist":0,"bestShow":1}'
