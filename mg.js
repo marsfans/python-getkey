@@ -26,6 +26,6 @@ function mg_url(song_id,type) {
     // console.log(encodeURIComponent(aesResult))
     // console.log(encodeURIComponent(secKey))
 }
-const cop=mg_url(69987100350,1)
-const target_url = `https://music.migu.cn/v3/api/music/audioPlayer/getPlayInfo?dataType=2&data=${cop['data']}&secKey=${cop['secKey']}`;
-console.log(target_url)
+// const cop=mg_url(69987100350,1)
+// const target_url = `https://music.migu.cn/v3/api/music/audioPlayer/getPlayInfo?dataType=2&data=${cop['data']}&secKey=${cop['secKey']}`;
+// console.log(target_url)
