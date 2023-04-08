@@ -198,13 +198,17 @@ class kwDES:
             i15 = i16
         return b64encode(bytearray(bArr3)).decode()
 
+headers1={
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
+}
+
 
 def KuWo(formats,rid):
     #废了
     url = "http://nmobi.kuwo.cn/mobi.s?f=kuwo&q="
     #musicurl.split("/")[-1]
     params = kwDES().encrypt(str(f'type=convert_url2&br={formats}&format=mp3|aac&sig=0&rid={rid}').encode())
-    res = requests.get(url + params).text
+    res = requests.get(url + params,headers=headers1).text
     formats=re.findall('format=(.*?)\r',res)[0]
     url1=re.findall('\nurl=(.*?)\r',res)[0]
     return {'formats':formats,'url':url1}
@@ -212,14 +216,14 @@ def KuWo(formats,rid):
 def KuWo1(rid):
     # 320k
     url=f'https://www.kuwo.cn/api/v1/www/music/playUrl?mid={rid}&type=flac&httpsStatus=1'
-    play_song=requests.get(url).json()
+    play_song=requests.get(url,headers=headers1).json()
     url1=play_song['data']['url']
     return {'formats':'mp3','url':url1}
 
 def KuWo2(rid):
      # 128k 废了
     url=f'https://antiserver.kuwo.cn/anti.s?type=convert_url3&br={rid}&format=mp3&response=url'
-    play_song=requests.get(url).json()
+    play_song=requests.get(url,headers=headers1).json()
     url1=play_song['url']
     return {'formats':'mp3','url':url1} 
 # print(KuWo('2000kflac',str(11922841)))
