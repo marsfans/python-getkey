@@ -144,6 +144,7 @@ def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tra
 		酷我的下载接口list：
 		https://antiserver.kuwo.cn/anti.s?type=convert_url3&br=歌曲id&format=mp3&response=url 128k
 		https://www.kuwo.cn/api/v1/www/music/playUrl?mid=歌曲id&type=flac&httpsStatus=1&reqId=80b33650-8a62-11ed-a069-8d99eba73f2a 320k
+		https://www.kuwo.cn/api/v1/www/music/playUrl?mid=6686316&type=convert_url3&br=128kmp3 192k
 	"""
 	if dir1!=None:
 		if os.path.isdir(dir1)==True:
