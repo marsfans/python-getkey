@@ -5,7 +5,7 @@ import os
 import math
 from downloads import downloads
 from prettytable import PrettyTable
-from kw_dl import KuWo
+from kw_dl import *
 from mutagen.mp3 import MP3
 from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
@@ -163,7 +163,7 @@ def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tra
 		# play_url=play_url['url']
 		# music_json=requests.get(music_info_url,headers=headers).json()
 		# play_url=play_url['data']['url']
-		play_info=KuWo(brs[tys],str(rid))
+		play_info=KuWo1(str(rid))
 		play_url=play_info['url']
 		play_formats=play_info['formats']
 		if os.path.exists(all_name+'.'+play_formats)==True:
