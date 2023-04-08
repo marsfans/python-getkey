@@ -144,42 +144,19 @@ def album_info(mids):
     songs=album_json['songs']
     return desc,date,company,len(songs)
 
-def playlist_info(playlist_id):
-    url='https://music.163.com/weapi/v3/playlist/detail?csrf_token='
-    ctx = execjs.compile(js)
-    result = ctx.call('playlist_info', playlist_id)
-    data = {
-        'params': result['encText'],
-        'encSecKey': result['encSecKey']
-    }
-    playlist_json = requests.post(url, data=data, headers=headers).json()
-    return playlist_json
-
-def dj_info(dj_id):
-    url='https://music.163.com/weapi/dj/program/byradio'
-    ctx = execjs.compile(js)
-    result = ctx.call('dj_info', dj_id)
-    data = {
-        'params': result['encText'],
-        'encSecKey': result['encSecKey']
-    }
-    playlist_json = requests.post(url, data=data, headers=headers).json()
-    return playlist_json
-headers = {
-    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
-    'cookie': '_ga=GA1.1.489877899.1671965874; _ga_KMJJCFZDKF=GS1.1.1672536388.12.1.1672538055.0.0.0; blurlyricid=88626f40e95ec; __csrf=890b8af542bded5a537bcf04bd037d67; MUSIC_U=a4bd053dc4b6d23adc225a299b606433a79931934181519de280c57276f32ded993166e004087dd377b455bdec6809ce8b3acc30c1ccf252743a9169a5b3c2e71e8c7b6378397e7ca0d2166338885bd7; NMTID=00O81Y8tPcaWvu2TEceggqw7_fNxNAAAAGGSFJafg'
-}
 url1='https://music.163.com/weapi/cloudsearch/get/web?csrf_token=1e171e138996b5f927495b5c102d853e'
 js=open('wyy_js.js','r',encoding='utf-8').read()
 ctx=execjs.compile(js)
-print(dj_info("795678845"))
 result=ctx.call('main',input('请输入歌曲名:'))
 #print(result['encText']+'\n'+result['encSecKey'])
 data={
     'params': result['encText'],
     'encSecKey': result['encSecKey']
 }
-
+headers = {
+    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
+    'cookie': '_ntes_nuid=5713b6de0989592f2d56990aef783360; NMTID=00OytnSiChF6ImaVk3PmFdSP1GA1ogAAAF3WtcAog; WM_TID=HoamZ%2FmuaTlBVQAQUUN%2Ff3LJtm8CYYG4; WEVNSM=1.0.0; WNMCID=clzmot.1624262625953.01.0; ntes_kaola_ad=1; vinfo_n_f_l_n3=b7f8ea2144a550d7.1.0.1657179601847.0.1657179608514; __snaker__id=EFJrM25X4MOJa3h0; YD00000558929251%3AWM_NI=pH%2FRs3scubSyyqGjOVP%2B75cyLZpcCrX1hAIbefeTiBL9oVAH3R9Ogs4cWixTLAduCdPJA9gko%2BF0z6wcvIe%2BnfXrD0y6AJxuAEwOu0tHI1bGVktDM4%2BSrIS2CbXviwfAYUI%3D; YD00000558929251%3AWM_NIKE=9ca17ae2e6ffcda170e2e6eeaae566a59783a6b85dafb08fa7d54e869e9f87d446fcb7c092b233a68da0d5c22af0fea7c3b92ab498e1b3f239b1bdbb83d273bbaf898bce5e94f5f9d6e2739086c084c27a9cefa8a2cc6aa7baabb5ec4a90e7a1b7c444f18ef7b0e679f8bd998afb60909fac96c27094968fdae661adf58ad1f93eb5bdbaaae821aeba9893c73cbbea8fabfb7f839bb9b0f83cb89887d2e14d96b5bca5d040e98dbeaad23a81be9897ec7da69f97b6cc37e2a3; YD00000558929251%3AWM_TID=s4TtOka6aqlEFUAFAFLEY9y5%2Bz4aSasT; MUSIC_U=a4bd053dc4b6d23adc225a299b606433d923009ef0845b56fd76bcff6b10011d993166e004087dd38a793fc54e192fd28078aa33c447794c743a9169a5b3c2e71e8c7b6378397e7ca0d2166338885bd7; __csrf=f053ad9a288107adc445cfe17b991b80; _ntes_nnid=5713b6de0989592f2d56990aef783360,1680946925868; JSESSIONID-WYYY=txyXSA3Q9NrQFkM8ZOgWQQkRuI2oV5E8COaFC2H%5C8xmlszChmwc%2F8E4mXtsFX5WjH0rAUT6QrAVFOw1mBzjvcbydCgMVbbI3iZ6frj3FHANMnxHMO4koZi%2Bn7wtHJIBqQ3jnZsVBTyf4j2zOodiE4%2BsBU7iVysXhgRFNRMwZahBHEkO6%3A1680948726728; _iuqxldmzr_=33; WM_NI=t%2FpMmKyaBxZN0qP%2BBnRbrvD8jYAi5oVV7s%2FB932uw01tdFko4BCO0%2B3oyReSZYHBlKA25Ra21tZ5Pq3m66IMBqBNpDEUYshfexQbunmyvaxYY0qfx6aWs9%2BJvByyIxufTzc%3D; WM_NIKE=9ca17ae2e6ffcda170e2e6eeb5aa48b59cf89be94faab08fb7c84b838f9eacd56eabb49ab9f16de99cf89bb32af0fea7c3b92ab8f1c0aef041bbbf8e99d946f4afa0ccc16692bebe97c734aa878f8ab865968af994ae4afbedfe96f63cf3acaca7ea65f89e8db0b321f1b1b7b3e8599a8788a3ef4183eefbb3e43af3ac96d6d37bf1b3fad7cc4782af8eaff350878b9794eb6ea7a89f83f866afa7ba82fb539bf0bf87fb3ea389bddaaa42b69eb79acc74b7ba9c9be237e2a3'
+}
 songs=requests.post(url1,data=data,headers=headers).json()['result']['songs']
 for song in songs:
     # print(song)
