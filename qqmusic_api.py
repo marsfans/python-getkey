@@ -7,6 +7,11 @@ import re
 import math
 import hashlib
 
+import zlib
+from hashlib import md5
+from Crypto.Cipher import AES
+
+
 def _get_sign(data):
 # zza+一段随机的小写字符串，由小写字母和数字组成，长度为10-16位+CJBPACrRuNy7和data取md5。
     st = 'abcdefghijklmnopqrstuvwxyz0123456789'
@@ -243,6 +248,128 @@ class QQ_Music:
 	@property
 	def headers(self):
 		return self._headers
+
+
+
+# des解密
+def decryptDES(strs: str, key: str): return des(
+    key, CBC, key, padmode=PAD_PKCS5).decrypt(base64.b64decode(str(strs)))
+
+
+# des加密
+def encryptDES(text: str, key: str): return str(base64.b64encode(
+    des(key, CBC, key, padmode=PAD_PKCS5).encrypt(text)), 'utf-8')
+
+
+# 加密字符串
+def encryptText(text: str, qq: str):
+    key = (qq)[0:8]
+    return encryptDES(text, key)
+
+
+# 解密字符串
+def decryptText(text: str, qq: str): return str(decryptDES(
+    text.replace("-", ""), (qq)[0:8]), 'utf-8')
+
+
+def AESEncrypt(data: str, key: str):
+    password = key.encode("utf-8")  # 秘钥，b就是表示为bytes类型
+    aes = AES.new(password, AES.MODE_ECB)  # 创建一个aes对象
+    # AES.MODE_ECB 表示模式是ECB模式
+    text = pad(AES.block_size, data)
+    text = text.encode("utf-8")  # 需要加密的内容，bytes类型
+    en_text = aes.encrypt(text)  # 加密明文
+    return en_text
+
+
+def pad(length, text):
+    """
+    填充函数，使被加密数据的字节码长度是block_size的整数倍
+    """
+    return text + (length - len(text) % length) * chr(length - len(text) % length)
+
+hexs = [a for a in "0123456789abcdef"]
+
+
+def hex2Str(hx: str):
+    a = hx.lower()
+    length = int(len(a) / 2)
+    bt = bytearray()
+    for i in range(0, length - 1):
+        i2 = i * 2
+        b = int(a[i2:i2 + 2], 16) & 255
+        bt.append(b)
+    return bytes(bt)
+
+
+def byte2hex(bt: bytes):
+    strs = ""
+    for i in bt:
+        s = hex(i)[2:].upper()
+        if len(s) > 3:
+            strs += s[6:]
+        elif len(s) < 2:
+            strs += '0' + s
+        else:
+            strs += s
+    return strs
+
+
+def hashMd5(s: str):
+    return md5(s.encode("utf-8")).hexdigest()
+
+def testGetLink(qqmusicID='003cI52o4daJJL', platform='qq', quality='sq'):
+    # quality = sq hr hq mp3
+    t1_MusicID = qqmusicID
+    platform = platform
+    t2 = quality
+    device = 'MI 14 Pro Max'
+    osVersion = '27'
+    times = str(int(time.time()))
+    # f389249d91bd845c9b817db984054cfb 1678713735 6562653262383463363633646364306534333663
+    lowerCase = hashMd5("f389249d91bd845c9b817db984054cfb" + times + "6562653262383463363633646364306534333663").lower()
+
+    s6 = "{\\\"method\\\":\\\"GetMusicUrl\\\",\\\"platform\\\":\\\"" + platform + "\\\",\\\"t1\\\":\\\"" + t1_MusicID + "\\\",\\\"t2\\\":\\\"" + t2 + "\\\"}"
+    s7 = "{\\\"uid\\\":\\\"\\\",\\\"token\\\":\\\"\\\",\\\"deviceid\\\":\\\"84ac82836212e869dbeea73f09ebe52b\\\",\\\"appVersion\\\":\\\"4.1.0.V4\\\",\\\"vercode\\\":\\\"4100\\\",\\\"device\\\":\\\"" + device + "\\\",\\\"osVersion\\\":\\\"" + osVersion + "\\\"}"
+    s8 = "{\n\t\"text_1\":\t\"" + s6 + "\",\n\t\"text_2\":\t\"" + s7 + "\",\n\t\"sign_1\":\t\"" + lowerCase + "\",\n\t\"time\":\t\"" + times + "\",\n\t\"sign_2\":\t\"" + hashMd5(
+        s6.replace("\\", "") + s7.replace("\\", "") + lowerCase + times + "NDRjZGIzNzliNzEx").lower() + "\"\n}"
+
+    # 资源大师接口
+    # s5 = hashMd5(
+    #     "2c6d031981d1b6920fefd537043fd6eb" + time + "6562653262383463363633646364306534333663").lower()
+    # s6 = "{\\\"method\\\":\\\"GetMusicUrl\\\",\\\"platform\\\":\\\"" + platform + "\\\",\\\"t1\\\":\\\"" + t1_MusicID + "\\\",\\\"t2\\\":\\\"" + t2 + "\\\"}"
+    # s7 = "{\\\"uid\\\":\\\"\\\",\\\"token\\\":\\\"\\\",\\\"deviceid\\\":\\\"84c599d711066ef740eb49109dac9782\\\",\\\"appVersion\\\":\\\"4.0.9.V1\\\",\\\"vercode\\\":\\\"4090\\\",\\\"device\\\":\\\"" + device + "\\\",\\\"osVersion\\\":\\\"" + osVersion + "\\\"}"
+    # s8 = "{\n\t\"text_1\":\t\"" + s6 + "\",\n\t\"text_2\":\t\"" + s7 + "\",\n\t\"sign_1\":\t\"" + s5 + "\",\n\t\"time\":\t\"" + time + "\",\n\t\"sign_2\":\t\"" + hashMd5(
+    #     s6.replace("\\", "") + s7.replace("\\", "") + s5 + time + "NDRjZGIzNzliNzEx").lower() + "\"\n}"
+    # 资源大师接口结束
+
+    s8 = AESEncrypt(s8, "6480fedae539deb2")
+    s8 = byte2hex(s8)
+    s8 = byte2hex(s8.encode("utf-8")).encode("utf-8")
+    s8 = zlib.compress(s8)
+    url = [
+        "http://app.kzti.top:1030/client/cgi-bin/api.fcg",
+        "http://119.91.134.171:1030/client/cgi-bin/api.fcg",
+        "http://106.52.68.150:1030/client/cgi-bin/api.fcg"  # 资源大师接口
+    ]
+    url = url[0]
+    header={}
+    res = requests.Session().post(url,s8,headers=header)
+    try:
+        res = zlib.decompress(res.content).decode("utf-8")
+    except:
+        print("下载失败，无法获取原始文件链接。")
+        return "下载失败，无法获取原始文件链接。"
+    res = json.loads(res)
+    types={'mp3':'mp3','hq':'mp3','sq':'flac','hr':'flac'}
+    res['type']=types[quality]
+    if res['code'] == '403':
+        print("下载失败，解析服务器返回403错误代码。")
+        return "下载失败，解析服务器返回403错误代码。"
+    print(res)
+    return res
+
+testGetLink(qqmusicID='000gu0aA3qZYOG', platform='qq',quality='hq')
 
 # QQM = QQ_Music()
 # vid = '你的名字'
