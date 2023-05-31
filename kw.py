@@ -165,7 +165,11 @@ def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tra
 		# play_url=play_url['url']
 		# music_json=requests.get(music_info_url,headers=headers).json()
 		# play_url=play_url['data']['url']
-		play_info=KuWo1(str(rid))
+		# play_info=KuWo1(str(rid))
+		if tys=='1':
+			play_info=KuWo7(str(rid))
+		elif tys=='5':
+			play_info=KuWo6(str(rid))
 		play_url=play_info['url']
 		play_formats=play_info['formats']
 		if os.path.exists(all_name+'.'+play_formats)==True:
@@ -183,7 +187,8 @@ def download(tys,rid,song_name,singer_name,album,pic,lrc,date=None,desc=None,tra
 			downloads(ape,all_name,play_formats)
 			tags(song_name, singer_name, album,play_formats, pic=pic,lrc=lrc,date=date,desc=desc,track=track,all_name=all_name)
 	elif tys=='7':
-		flac_info=KuWo('2000kflac',str(rid))
+		# flac_info=KuWo('2000kflac',str(rid))
+		flac_info=KuWo5(str(rid))
 		flac=flac_info['url']
 		play_formats=flac_info['formats']
 		if flac=='':

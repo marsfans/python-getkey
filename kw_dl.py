@@ -239,6 +239,32 @@ def KuWo4(rid):
     play_song=requests.get(url,headers=headers1).text
     # url1=play_song['url']
     return {'formats':'mp3','url':play_song}
-# print(KuWo('2000kflac',str(267381565)))
+
+def KuWo5(rid):
+    # flac
+    url = "http://nmobi.kuwo.cn/mobi.s?f=kuwo&q="
+    params = kwDES().encrypt(str(f'corp=kuwo&p2p=1&type=convert_url2&format=flac&rid={rid}').encode())
+    res = requests.get(url + params).text
+    formats=re.findall('format=(.*?)\r',res)[0]
+    url1=re.findall('\nurl=(.*?)\r',res)[0]
+    return {'formats':formats,'url':url1}
+def KuWo6(rid):
+    # 320k
+    url = "http://nmobi.kuwo.cn/mobi.s?f=kuwo&q="
+    params = kwDES().encrypt(str(f'user=0&android_id=0&prod=kwplayer_ar_9.3.1.3&corp=kuwo&newver=3&vipver=9.3.1.3&source=kwplayer_ar_9.3.1.3_qq.apk&p2p=1&notrace=0&type=convert_url2&format=flac|mp3|aac&sig=0&rid={rid}&priority=bitrate&loginUid=0&network=WIFI&loginSid=0&mode=download').encode())
+    res = requests.get(url + params).text
+    formats=re.findall('format=(.*?)\r',res)[0]
+    url1=re.findall('\nurl=(.*?)\r',res)[0]
+    return {'formats':formats,'url':url1}
+    
+def KuWo7(rid):
+    # 128k
+    url = "http://nmobi.kuwo.cn/mobi.s?f=kuwo&q="
+    params = kwDES().encrypt(str(f'corp=kuwo&p2p=1&type=convert_url2&format=mp3|aac&rid={rid}').encode())
+    res = requests.get(url + params).text
+    formats=re.findall('format=(.*?)\r',res)[0]
+    url1=re.findall('\nurl=(.*?)\r',res)[0]
+    return {'formats':formats,'url':url1}
+# print(KuWo7(str(267381565)))
 # print(KuWo2(str(267381565)))
 # print(KuWo4(str(268152207)))
