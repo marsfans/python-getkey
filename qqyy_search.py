@@ -7,10 +7,11 @@ from mutagen.mp3 import MP3
 from mutagen.id3 import ID3,TIT2,TPE2,TALB,APIC,USLT,TRCK,TYER,COMM
 from mutagen.flac import FLAC,Picture
 from downloads import downloads
-from qqmusic_api import QQ_Music
+from qqmusic_api import QQ_Music,testGetLink
+import qqmusic_api1
 import qmd_api
 
-api=QQ_Music()
+api=qqmusic_api1.QQ_Music()
 headers = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36', 
     'referer': 'https://y.qq.com/',
@@ -107,13 +108,47 @@ def album_info(mid,aid):
     #         break
     return desc,date,len(song_list)
 
+def download(song_name,artist,album_name,mid,MediaMid,types=None,quality=None,pic=None,lrc=None,desc=None,date=None,track=None,tracks=None,formats=None):
+    if types=='q':
+        exit()
+    elif types=='1' or types=='2' or types=='3' or types=='4' or types=='5' or types=='6':
+        # purl=qmd_api.geturl(quality[types],mid,MediaMid,formats[types])
+        #print(pic_url)
+        purl1=QQ_Music().get_song_url_v2(mid,MediaMid,quality)
+        print(purl1)
+        qs={'1':'mp3','3':'hq','5':'sq','6':'hr'}
+        purl=testGetLink(qqmusicID=mid, platform='qq',quality=qs[types])['data']
+        if purl=='':
+            print('这首歌是付费歌曲')
+            pass
+        else:
+            # play_url='http://ws.stream.qqmusic.qq.com/'+purl
+            # print(purl)
+            # wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+            downloads(purl,f'{artist}-{song_name}',formats)
+            # print('\n')
+            tags(song_name,artist,album_name,pic=pic,lrc=lrc,desc=desc,date=date,track=track,tracks=tracks,formats=formats)
+    elif types=='6n':
+        purl=qmd_api.geturl(quality,mid,MediaMid,formats)
+        if purl==None:
+            print('这首歌是付费歌曲')
+            pass
+        else:
+            # wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+            downloads(purl, f'{artist}-{song_name}', formats)
+            print('\n')
+            tags(song_name,artist,album_name,pic=pic,lrc=lrc,desc=desc,date=date,track=track,tracks=tracks,formats=formats)
+    else:
+        pass
 
 def songs(keyword):
     # response = requests.get(url, params=params,headers=headers).json()
     # response=api.search_music(keyword,0)
     # song_list=response['data']['song']['list']
     # print(song_list[0])
-    song_list=qmd_api.searchMusic(keyword)
+    # song_list=qmd_api.searchMusic(keyword)
+    song_list=api.getQQMusicSearch(keyword)['data']['body']['song']['list']
+    # print(song_list)
     for lists in song_list:
         song_name=lists['name']
         artist=lists['singer'][0]['name']
@@ -152,12 +187,16 @@ def songs(keyword):
         lrc_url='https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid='+mid+'&format=json&nobase64=1'
         lrc_text=requests.get(lrc_url,headers=headers).json()['lyric']
         types=input("1.128k;2.192k;3;320k;4.ape;5.flac;6.(24bit)FLAC:")
+        # download(song_name,artist,album_name,mid,MediaMid,types=types,quality=quality[types],pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],format=formats[types])
         if types=='q':
             break
         elif types=='1' or types=='2' or types=='3' or types=='4' or types=='5' or types=='6':
             # purl=qmd_api.geturl(quality[types],mid,MediaMid,formats[types])
             #print(pic_url)
-            purl=QQ_Music().get_song_url_v2(mid,MediaMid,quality[types])
+            purl1=QQ_Music().get_song_url_v2(mid,MediaMid,quality[types])
+            print(purl1)
+            qs={'1':'mp3','3':'hq','5':'sq','6':'hr'}
+            purl=testGetLink(qqmusicID=mid, platform='qq',quality=qs[types])['data']
             if purl=='':
                 print('这首歌是付费歌曲')
                 continue
@@ -180,6 +219,61 @@ def songs(keyword):
                 tags(song_name,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
         else:
             continue
+
+def album(keyword):
+    # response = requests.get(url, params=params,headers=headers).json()
+    # response=api.search_music(keyword,0)
+    # song_list=response['data']['song']['list']
+    # print(song_list[0])
+    # song_list=qmd_api.searchMusic(keyword)
+    song_list=api.getQQMusicSearch(keyword,types=2)['data']['body']['album']['list']
+    # print(song_list)
+    tables=PrettyTable(['序号','艺术家','专辑名'])
+    i=1
+    album_mids=[]
+    for lists in song_list:
+        album_name=lists['albumName']
+        artist=lists['singerName']
+        album_id=lists['albumID']
+        album_mid=lists['albumMID']
+        pic_url=(lists['albumPic']).replace('180','800')
+        tables.add_row([i,artist,album_name])
+        album_mids.append([artist,album_name,album_mid,album_id])
+        i=i+1
+    print(tables)
+    ind=input('选择要下载那一个(q为退出):')
+    if ind=='q':
+        exit()
+    info=QQ_Music().album_info(album_mids[int(ind)-1][2])
+    # print(info)
+    picurl=info['headpiclist'][0]['picurl']
+    types=input("1.128k;2.192k;3;320k;4.ape;5.flac;6.(24bit)FLAC:")
+    formats={'1':'mp3','2':'m4a','3':'mp3','4':'ape','5':'flac','6':'flac'}
+    qs={'1':'mp3','3':'hq','5':'sq','6':'hr'}
+    for x in info['songlist']:
+        mid=x['albumid']
+        albumid=x['albummid']
+        songmid=x['songmid']
+        info=album_info(mid,albumid)
+        pic_url='http://y.gtimg.cn/music/photo_new/T002R800x800M000'+str(albumid)+'.jpg'
+        lrc_url='https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid='+songmid+'&format=json&nobase64=1'
+        lrc_text=requests.get(lrc_url,headers=headers).json()['lyric']
+        songname=x['songname']
+        artist=x['singer'][0]['name']
+        albumname=x['albumname']
+        index=x['belongCD']
+        purl=testGetLink(qqmusicID=songmid, platform='qq',quality=qs[types])['data']
+        print(f'{songname}\t{artist}\t{albumname}')
+        if purl=='':
+            print('这首歌是付费歌曲')
+            continue
+        else:
+            # play_url='http://ws.stream.qqmusic.qq.com/'+purl
+            # print(purl)
+            # wget.download(purl,artist+'-'+song_name+'.'+formats[types])
+            downloads(purl,f'{artist}-{songname}',formats[types])
+            # print('\n')
+            tags(songname,artist,album_name,pic=pic_url,lrc=lrc_text,desc=info[0],date=info[1],track=index,tracks=info[2],formats=formats[types])
 
 def mv(keyword):
     # response = requests.get(url, params=params,headers=headers).json()
@@ -207,7 +301,7 @@ def mv(keyword):
     downloads(play_url,vid_infos[int(ind)-1][2],'mp4')
     tags(vid_infos[int(ind)-1][2],formats='mp4')
 
-keys=input('0.歌曲,12.MV:')
+keys=input('0.歌曲,2.专辑,12.MV:')
 keyword=input('请输入歌曲：')
 # headers1 = {
 #     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36',
@@ -239,5 +333,7 @@ keyword=input('请输入歌曲：')
 # }
 if keys=='0':
     songs(keyword)
+elif keys=='2':
+    album(keyword)
 elif keys=='12':
     mv(keyword)
