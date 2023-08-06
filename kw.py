@@ -11,11 +11,12 @@ from mutagen.apev2 import APEv2File,APEValue,BINARY
 from mutagen.mp4 import MP4,MP4Cover
 from mutagen.flac import FLAC, Picture
 import html
+import execjs
 from mutagen.id3 import ID3,TIT2,TPE2,TPE1,TALB,APIC,USLT,TRCK,TYER,COMM
 
 headers={
 	'Cookie': '_ga=GA1.2.1309955747.1655969648; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1667455285; _gid=GA1.2.108301880.1667455285; kw_token=A19XUWBZN4N; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1667456823',
-	'csrf':'2DM4TGPYT2T',
+	# 'csrf':'2DM4TGPYT2T',
 	'Host': 'www.kuwo.cn',
 	'origin': 'https://www.kuwo.cn/',
 	'Referer': 'https://www.kuwo.cn/',
@@ -358,10 +359,15 @@ keys=input('选择类型(1.单曲;2.专辑;3.歌单;4.mv)：')
 key=input('请输入歌名：')
 music_list={'1':'Music','2':'Album','3':'PlayList','4':'Mv'}
 url=f'http://www.kuwo.cn/api/www/search/search{music_list[keys]}BykeyWord?key={key}&pn=1&rn=30&httpsStatus=1'
-response = requests.get(f'http://kuwo.cn/search/list?key={key}', headers=headers)
-token = response.cookies.get('kw_token')
-headers['csrf'] = token
-headers['Cookie']=f'_ga=GA1.2.1309955747.1655969648; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1687593793; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1687593793; _gid=GA1.2.1128930948.1687593794; _ga_ETPBRPM9ML=GS1.2.1687593795.1.1.1687593814.41.0.0; kw_token={token}'
+# response = requests.get(f'http://kuwo.cn/search/list?key={key}', headers=headers)
+# token = response.cookies.get('kw_token')
+# headers['csrf'] = token
+# headers['Cookie']=f'_ga=GA1.2.1309955747.1655969648; Hm_lvt_cdb524f42f0ce19b169a8071123a4797=1687593793; Hm_lpvt_cdb524f42f0ce19b169a8071123a4797=1687593793; _gid=GA1.2.1128930948.1687593794; _ga_ETPBRPM9ML=GS1.2.1687593795.1.1.1687593814.41.0.0; kw_token={token}'
+js=open('secret.js','r',encoding='utf-8').read()
+ctx=execjs.compile(js)
+secret=ctx.call('secret')
+headers['Cookie']=secret[1]
+headers['Secret']=secret[0]
 if keys=='1':
 	songs(url)
 elif keys=='2':
@@ -370,3 +376,5 @@ elif keys=='3':
 	playlist(url)
 elif keys=='4':
 	mv(url)
+
+js.Close()
